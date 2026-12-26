@@ -39,6 +39,23 @@ export function hideScores() {
         .submission__margin[id^="submission"][class*="submission--OK"] {
             background-image: linear-gradient(to right, #bbeebb 0%, #fff 100%) !important;
 		}
+        td.text-end div.badge[class*="text-bg-"], td > a.badge[class*="text-bg-"] {
+            font-size: 0 !important;
+            line-height: 0 !important;
+            padding: 0.26rem 0.49rem !important;
+            background-color: #6c757d !important;
+		}
+        td.text-end div.badge[class*="text-bg-"]::after, td > a.badge[class*="text-bg-"]::after {
+            content: '???' !important;
+            display: block;
+            font-size: 0.75rem !important;
+            line-height: 0.75rem !important;
+            color: white !important;
+		}
+        tr[id] td > a > span.badge[class*="text-bg-"] {
+            color: white !important;
+            background-color: #6c757d !important;
+		}
 		
         [id*="report"] > article:first-of-type, .container-fluid.body .row > div:first-of-type > article {
             display: none !important;                       /* TODO: ^ not safe probably*/ /*IT INDEED WAS NOT SAFE*/
