@@ -946,7 +946,7 @@ export function prependHomeProblemSearch() {
 				position: absolute; z-index: 1050; top: calc(100% + 4px); left: 0; right: 0;
 				max-height: 320px; overflow-y: auto; scrollbar-width: thin;
 				border: 1px solid rgba(127, 127, 127, 0.35); border-radius: 4px;
-				background: var(--bs-body-bg, #fff); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+				background: var(--darkreader-bg--bs-body-bg, var(--bs-body-bg, #fff)); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
 			}
 			#szkopul-utils-home-search .home-search-hint {
 				display: flex; align-items: baseline; justify-content: space-between; gap: 10px;

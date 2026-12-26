@@ -12,6 +12,7 @@ export function hideScores() {
 
 	const bg = localStorage.getItem('dark-mode') === 'enabled' ? '#181a1b' : 'white';
 	const fg = localStorage.getItem('dark-mode') === 'enabled' ? '#d1cdc7' : 'black';
+	const ok = localStorage.getItem('dark-mode') === 'enabled' ? '#245214' : '#bbeebb';
 
 	const css: string = `
         .result__margin {
@@ -33,11 +34,11 @@ export function hideScores() {
             color: ${ fg } !important;
 		}
         [id^="submission"][class*="submission--OK"], #submission-status-table [class*="submission--OK"] {
-            --bs-table-bg: #bbeebb !important;
-            background-color: #bbeebb !important;
+            --bs-table-bg: ${ ok } !important;
+            background-color: ${ ok } !important;
 		}
         .submission__margin[id^="submission"][class*="submission--OK"] {
-            background-image: linear-gradient(to right, #bbeebb 0%, #fff 100%) !important;
+            background-image: linear-gradient(to right, ${ ok } 0%, ${ bg } 100%) !important;
 		}
         td.text-end div.badge[class*="text-bg-"], td > a.badge[class*="text-bg-"] {
             font-size: 0 !important;

@@ -107,7 +107,7 @@ export function mandatoryCSSFixes() {
 		.card-header.dashboard-panel-head { border-radius: 10px 10px 0 0; }
 
 		.dashboard-panel { --bs-card-cap-padding-y: 0.5rem; --bs-card-cap-padding-x: 1rem; --bs-card-cap-bg: #f5f5f5; }
-		.dashboard-card-body { background: var(--bs-body-bg); }
+		.dashboard-card-body { background: var(--darkreader-bg--bs-body-bg, var(--bs-body-bg)); }
 		.dashboard-card-body .table { margin-bottom: 0; }
 		.dashboard-card-body .table tbody tr:last-child > * { border-bottom-width: 0; }
 		.dashboard-card-body .dashboard-card-footer { padding: 0.6rem 0; }
