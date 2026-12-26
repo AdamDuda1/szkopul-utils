@@ -153,7 +153,7 @@ async function renderTODOTable() {
 		return `
 			<tr data-todo-id="${ encodeURIComponent(item.id) }">
 				<td style="padding: 8px;">
-					<a href="${ url }" target="_blank" rel="noopener noreferrer">${ escapeHTML(title) }</a>
+					<a href="${ escapeHTML(url) }" target="_blank" rel="noopener noreferrer">${ escapeHTML(title) }</a>
 				</td>
 				<td class="text-center" style="padding: 8px;">
 					<div class="todo-actions-cell">
@@ -517,13 +517,13 @@ async function initVirtual() {
 		_tr.id = id;
 		_tr.innerHTML = `
 			<td style="padding: 8px;">
-				<a href="https://szkopul.edu.pl/problemset/problem/${ task.id }/site/?key=statement" target="_blank">
-					${ task.name }
+				<a href="https://szkopul.edu.pl/problemset/problem/${ encodeURIComponent(task.id) }/site/?key=statement" target="_blank">
+					${ escapeHTML(task.name) }
 				</a>
 			</td>
 
 			<td class="text-center" style="padding: 8px;">
-				<button type="button" class="btn btn-outline-danger btn-xs" id="${ 'remove' + id }">
+				<button type="button" class="btn btn-outline-danger btn-xs" id="${ escapeHTML('remove' + id) }">
 					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3"
 						 viewBox="0 0 16 16" style="position: relative; top: -2px;">
 						<path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/>

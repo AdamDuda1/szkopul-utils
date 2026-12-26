@@ -655,10 +655,16 @@ async function renderPinnedContests(container: HTMLDivElement) {
 		const list = document.createElement('tbody');
 		for (const contest of fallbackPins) {
 			const tr = document.createElement('tr');
-			tr.innerHTML = `
-				<td>${ contest.slug }</td>
-				<td><a href="${ contest.href }">${ contest.name }</a></td>
-			`;
+			tr.insertCell().textContent = contest.slug;
+			const cell = tr.insertCell();
+			if (contest.href?.startsWith('https://szkopul.edu.pl/')) {
+				const link = document.createElement('a');
+				link.href = contest.href;
+				link.textContent = contest.name;
+				cell.append(link);
+			} else {
+				cell.textContent = contest.name;
+			}
 			list.appendChild(tr);
 		}
 		body.appendChild(list);
@@ -1193,6 +1199,14 @@ type searchHint = {
 	url?: string,
 };
 
+function isSzkopulUrl(url: string) {
+	try {
+		return new URL(url, 'https://szkopul.edu.pl').origin === 'https://szkopul.edu.pl';
+	} catch {
+		return false;
+	}
+}
+
 export function prependHomeProblemSearch() {
 	if (document.getElementById('szkopul-utils-home-search')) return;
 
@@ -1359,6 +1373,9 @@ export function prependHomeProblemSearch() {
 			if (input.value.trim() !== query) return;
 
 			hints = Array.isArray(data) ? data.slice(0, 8) : [];
+			hints.forEach((hint) => {
+				if (hint.url && !isSzkopulUrl(hint.url)) delete hint.url;
+			});
 			renderHints();
 		} catch (error) {
 			if (DEBUG) console.log('Szkopuł Utils: search hints failed', error);
