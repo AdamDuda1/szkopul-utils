@@ -117,14 +117,15 @@ function parseRankingPage(doc: Document): rankingPage | null {
 }
 
 function accumulatePage(stats: Record<string, problemSolveStats>, page: rankingPage) {
+	for (const shortName of page.shortNames) stats[shortName] ??= {solved: 0, attempted: 0};
+
 	for (const row of page.rows) {
 		row.forEach((cell, index) => {
 			const shortName = page.shortNames[index];
 			if (!shortName || cell.score === null) return;
 
-			const entry = stats[shortName] ?? (stats[shortName] = {solved: 0, attempted: 0});
-			entry.attempted++;
-			if (cell.fullScore) entry.solved++;
+			stats[shortName].attempted++;
+			if (cell.fullScore) stats[shortName].solved++;
 		});
 	}
 }
@@ -174,17 +175,18 @@ async function collectRanking(rankingPath: string, firstDoc: Document | null, st
 
 		const pages = await mapWithConcurrency(pageNumbers, FETCH_CONCURRENCY, async (page) => {
 			const doc = await fetchDocument(`${ rankingPath }?page=${ page }`);
-			return doc ? parseRankingPage(doc) : null;
+			const parsed = doc && parseRankingPage(doc);
+			if (!parsed) throw new Error(`Failed to read page ${ page } of the ranking`);
+			return parsed;
 		});
 
 		fetchedPages += pages.length;
 		hasNext = false;
 
 		for (const page of pages) {
-			if (!page) continue;
 			accumulatePage(stats, page);
 			lastKnownPage = Math.max(lastKnownPage, page.lastPage);
-			hasNext = hasNext || page.hasNext;
+			hasNext = page.hasNext;
 		}
 	}
 
@@ -222,8 +224,10 @@ async function fetchContestStats(contestId: string, wantedShortNames: string[]):
 			if (missing.length === 0) break;
 
 			const roundPath = `${ rankingRoot }${ encodeURIComponent(key) }/`;
-			const roundRanking = await collectRanking(roundPath, await fetchDocument(roundPath), stats);
+			const roundStats: Record<string, problemSolveStats> = {};
+			const roundRanking = await collectRanking(roundPath, await fetchDocument(roundPath), roundStats);
 			partial = partial || roundRanking.partial;
+			for (const name of missing) if (name in roundStats) stats[name] = roundStats[name];
 			missing = missing.filter((name) => !(name in stats));
 		}
 	}
