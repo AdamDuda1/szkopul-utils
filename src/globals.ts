@@ -72,7 +72,7 @@ export const translations = {
 		popup_options_showProblemSolveCountsInfo: 'w zakładce \'zadania\' konkursu, na podstawie rankingu',
 		popup_options_c_func: 'Poprawki i funkcje:',
 		popup_options_c_meta: 'Rozszerzenie:',
-		popup_options_export: 'Export',
+		popup_options_export: 'Eksport',
 		popup_options_import: 'Import',
 		popup_options_removeAllData: 'Usuń wszystkie dane',
 
@@ -88,9 +88,9 @@ export const translations = {
 		popup_todo_col_task: 'Zadanie',
 		popup_todo_col_actions: 'Akcje',
 		popup_todo_action_done: 'Zrobione',
-		popup_todo_action_moveUp: 'Przesuń w gore',
-		popup_todo_action_moveDown: 'Przesuń w dol',
-		popup_todo_addThisSite: 'Dodaj tą stronę',
+		popup_todo_action_moveUp: 'Przesuń w górę',
+		popup_todo_action_moveDown: 'Przesuń w dół',
+		popup_todo_addThisSite: 'Dodaj tę stronę',
 
 		popup_virtual_start: 'START',
 
@@ -105,7 +105,7 @@ export const translations = {
 		misc_inline_open_new_tab: 'Otwórz w nowej karcie',
 		misc_inline_submit: 'Wyślij',
 		misc_inline_close: 'Zamknij',
-		misc_inline_show_statement: 'Pokaz treść',
+		misc_inline_show_statement: 'Pokaż treść',
 		misc_code_counter_chars: 'Znaki',
 		misc_code_counter_lines: 'Linie',
 
@@ -135,15 +135,15 @@ export const translations = {
 		menu_added: 'Dodano!',
 		menu_removed: 'Usunięto!',
 
-		pageBlockedMessage1: 'Hej! Piszesz konkurs wirtualny a to jest niezwiązana podstrona.',
+		pageBlockedMessage1: 'Hej! Piszesz konkurs wirtualny, a to jest niezwiązana podstrona.',
 		pageBlockedMessage2: 'Wybierz jedno z zadań z panelu po lewej lub wcześnie zakończ konkurs w panelu rozszerzenia.',
 
 		archive_forAll: 'Dla wszystkich:',
 		archive_attempted: 'próbowano {percent}% zadań',
-		archive_random: 'Losowe zadań z tego konkursu',
+		archive_random: 'Losowe zadanie z tego konkursu',
 		archive_contest: 'Konkurs wirtualny z zadaniami z tego konkursu',
 		archive_replaceTaskInVirtual: 'Czy na pewno chcesz zastąpić wszystkie zadania konkursu wirtualnego zadaniami z tego konkursu?',
-		archive_tasksToAdd: 'Ilość zadań:',
+		archive_tasksToAdd: 'Liczba zadań:',
 		archive_yes: 'Tak',
 		archive_justAdd: 'Dodaj, nie zamieniaj',
 		archive_cancel: 'Anuluj',
