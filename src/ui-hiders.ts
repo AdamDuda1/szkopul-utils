@@ -32,6 +32,13 @@ export function hideScores() {
             font-size: 1rem !important;
             color: ${ fg } !important;
 		}
+        [id^="submission"][class*="submission--OK"], #submission-status-table [class*="submission--OK"] {
+            --bs-table-bg: #bbeebb !important;
+            background-color: #bbeebb !important;
+		}
+        .submission__margin[id^="submission"][class*="submission--OK"] {
+            background-image: linear-gradient(to right, #bbeebb 0%, #fff 100%) !important;
+		}
 		
         [id*="report"] > article:first-of-type, .container-fluid.body .row > div:first-of-type > article {
             display: none !important;                       /* TODO: ^ not safe probably*/ /*IT INDEED WAS NOT SAFE*/
