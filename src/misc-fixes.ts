@@ -143,15 +143,12 @@ export function addUtilsFeedbackButton() {
 }
 
 export function languageSelectorFix(preferredLanguage: programmingLanguage) {
-	let selectElements = document.querySelectorAll('select');
+	document.querySelectorAll<HTMLSelectElement>('select[id*="prog_lang"]').forEach((element) => {
+		if (preferredLanguage && Array.from(element.options).some((option) => option.value === preferredLanguage)) element.value = preferredLanguage;
 
-	selectElements.forEach((element: HTMLSelectElement) => {
-		setTimeout(() => {
-			if (element.id.includes('prog_lang')) {
-				element.disabled = false;
-				element.value = preferredLanguage;
-			}
-		}, 200); // TODO fix: sometimes doesnt load yet!
+		const enable = () => window.setTimeout(() => element.disabled = false, 200);
+		if (document.readyState === 'complete') enable();
+		else window.addEventListener('load', enable, {once: true});
 	});
 }
 

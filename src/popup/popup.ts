@@ -2,7 +2,7 @@ import { setLang, t, type lang } from '../globals.js';
 import { addToTODOAction, getTODO, removeTODOItem, reorderTODO, type TodoItem } from '../todo.js';
 
 import browser from 'webextension-polyfill';
-import { getVirtualOptions, getVirtualTasks, removeVirtualTask, saveVirtualOptions } from '../virtual';
+import { finishVirtualContest, getVirtualOptions, getVirtualTasks, removeVirtualTask, saveVirtualOptions } from '../virtual';
 import { getOptions, optionsTemplate, programmingLanguage, saveOptions } from '../options';
 
 
@@ -319,7 +319,7 @@ async function syncVirtualRunningPage() {
 			runningViewIntervalId = 0;
 		}
 		if (options.isRunning && endsAt <= now) {
-			await saveVirtualOptions({...options, isRunning: false});
+			await finishVirtualContest(options.startTime);
 		}
 		if (remainingEl) remainingEl.textContent = '00:00:00';
 		if (tasksEl) tasksEl.innerHTML = '';
@@ -361,7 +361,7 @@ async function syncVirtualRunningPage() {
 		if (Date.now() >= endsAt) {
 			window.clearInterval(runningViewIntervalId);
 			runningViewIntervalId = 0;
-			void saveVirtualOptions({...options, isRunning: false}).then(syncVirtualRunningPage);
+			void finishVirtualContest(options.startTime).then(syncVirtualRunningPage);
 		}
 	}, 1000);
 
@@ -460,7 +460,8 @@ async function initVirtual() {
 			durationInputMinutes: minutes,
 			duration: durationMs,
 			startTime: Date.now(),
-			isRunning: true
+			isRunning: true,
+			showSummary: false
 		});
 
 		void refreshSzkopulTab();
@@ -470,7 +471,7 @@ async function initVirtual() {
 
 	document.getElementById('btn-stopVirtual')?.addEventListener('click', async () => {
 		const currentOptions = await getVirtualOptions();
-		await saveVirtualOptions({...currentOptions, isRunning: false});
+		await finishVirtualContest(currentOptions.startTime);
 		void refreshSzkopulTab();
 		showPopupNotice(t('popup_virtual_running_stopped'));
 		document.getElementById('virtual-running')!.style.display = 'none';

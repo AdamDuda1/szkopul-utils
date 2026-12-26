@@ -13,6 +13,7 @@ export type virtualOptionsTemplate = {
 	startTime: number,
 	isRunning: boolean,
 	showMenu: boolean,
+	showSummary: boolean,
 }
 
 const DEFAULT_VIRTUAL_OPTIONS: virtualOptionsTemplate = {
@@ -23,7 +24,8 @@ const DEFAULT_VIRTUAL_OPTIONS: virtualOptionsTemplate = {
 	durationInputMinutes: 30,
 	startTime: 0,
 	isRunning: false,
-	showMenu: true
+	showMenu: true,
+	showSummary: false
 };
 
 export async function getVirtualTasks(): Promise<task[]> {
@@ -52,4 +54,12 @@ export async function getVirtualOptions(): Promise<virtualOptionsTemplate> {
 
 export async function saveVirtualOptions(newOptions: virtualOptionsTemplate): Promise<void> {
 	await browser.storage.local.set({[KEY_VIRTUAL_OPTIONS]: newOptions});
+}
+
+export async function finishVirtualContest(startTime: number): Promise<void> {
+	const options = await getVirtualOptions();
+	if (!options.isRunning || options.startTime !== startTime) return;
+
+	const duration = Math.min(options.duration, Date.now() - startTime);
+	await saveVirtualOptions({...options, duration, isRunning: false, showSummary: true});
 }

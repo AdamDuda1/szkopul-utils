@@ -67,13 +67,13 @@ async function writeCachedContestStats(contestId: string, entry: contestSolveSta
 	await browser.storage.local.set({[KEY_PROBLEM_STATS_CACHE]: cache});
 }
 
-async function fetchDocument(url: string) {
+export async function fetchDocument(url: string) {
 	const response = await fetch(url, {credentials: 'same-origin'});
 	if (!response.ok) return null;
 	return new DOMParser().parseFromString(await response.text(), 'text/html');
 }
 
-function parseScore(raw: string) {
+export function parseScore(raw: string) {
 	const text = raw.trim().replace(',', '.');
 	if (!text) return null;
 	const score = Number.parseFloat(text);
@@ -130,7 +130,7 @@ function accumulatePage(stats: Record<string, problemSolveStats>, page: rankingP
 	}
 }
 
-async function mapWithConcurrency<T, R>(items: T[], limit: number, worker: (item: T) => Promise<R>) {
+export async function mapWithConcurrency<T, R>(items: T[], limit: number, worker: (item: T) => Promise<R>) {
 	const results: R[] = new Array(items.length);
 	let nextIndex = 0;
 

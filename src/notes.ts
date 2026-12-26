@@ -103,7 +103,7 @@ export function problemSetMenuSeeNote(id: string, name: string) {
 	const closeOverlay = () => host.remove();
 
 	render(html`
-        <div style="position: fixed; top: 0; left: 0; z-index: 1999; width: 100%; height: 100%;
+        <div style="position: fixed; top: 0; left: 0; z-index: 2147483647; width: 100%; height: 100%;
 	        	display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.14);"
              id="szkopul-utils-notes-overlay" @click=${ closeOverlay }>
             <div id="szkopul-utils-note-content" @click=${ (event: Event) => event.stopPropagation() }

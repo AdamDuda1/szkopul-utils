@@ -5,10 +5,11 @@ import { appendHomeDashboardSummary, appendProblemSetMenu, appendProblemTitleQui
 import { hideInitReportBadges, hidePageContents, hideRulesTab, hideScores } from './ui-hiders';
 import { addToTODOAction } from './todo';
 import { setLang } from './globals';
-import { getVirtualOptions, getVirtualTasks, saveVirtualOptions } from './virtual';
+import { finishVirtualContest, getVirtualOptions, getVirtualTasks } from './virtual';
 import { getOptions, optionsTemplate } from './options';
 import { appendContestProblemSolveCounts } from './problem-stats';
 import { appendSubmitFormToStatement } from './submit-form';
+import { showVirtualContestSummary } from './virtual-summary';
 
 const manifestVersion = browser.runtime.getManifest().version;
 console.log(`Thank you for using Szkopuł Utils (v${manifestVersion}), Dzięki! :)`);
@@ -29,11 +30,11 @@ const onStart = () => {
 const onLoad = () => {
 	mandatoryFixesAfterDOMLoad();
 
-	void languageSelectorFix(optionsObject.preferredLanguage);
+	languageSelectorFix(optionsObject.preferredLanguage);
 
 	void appendProblemSetMenu(addToTODOAction);
 	void appendProblemTitleQuickButtons(addToTODOAction);
-	void appendVirtualContestPanel();
+	void appendVirtualContestPanel().then(() => showVirtualContestSummary(optionsObject.hideScores));
 	void makeEnterSearchThings();
 	void initNotes();
 
@@ -74,7 +75,7 @@ async function applyVirtualContestPageOptions() {
 
 	const isExpired = options.startTime <= 0 || options.duration <= 0 || options.startTime + options.duration <= Date.now();
 	if (isExpired) {
-		await saveVirtualOptions({...options, isRunning: false});
+		await finishVirtualContest(options.startTime);
 		return;
 	}
 

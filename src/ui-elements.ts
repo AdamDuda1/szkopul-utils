@@ -1,7 +1,7 @@
 import { problemSetMenuSeeNote } from './notes';
 import { DEBUG, t, contest, task } from './globals';
 import { getRandomTODOItem, getTODO, addToTODOAction } from './todo';
-import { addVirtualTask, getVirtualOptions, getVirtualTasks, removeVirtualTask, saveVirtualOptions } from './virtual';
+import { addVirtualTask, finishVirtualContest, getVirtualOptions, getVirtualTasks, removeVirtualTask } from './virtual';
 import { getOptions, getPinnedContests, optionsTemplate, savePinnedContests } from './options';
 import { submissionsById, syncSubmissionHistory } from './submission-history';
 import browser from 'webextension-polyfill';
@@ -264,7 +264,7 @@ export async function appendProblemTitleQuickButtons(addToTODOAction: (id: strin
 	title.appendChild(buttonsWrap);
 }
 
-function formatRemaining(ms: number) {
+export function formatRemaining(ms: number) {
 	const totalSeconds = Math.max(0, Math.floor(ms / 1000));
 	const hours = Math.floor(totalSeconds / 3600);
 	const minutes = Math.floor((totalSeconds % 3600) / 60);
@@ -637,13 +637,19 @@ export async function appendHomeDashboardSummary() {
 	// where did the skibidi thing go????????????????
 }
 
+function hasUnsentSolution() {
+	if (window.location.href.includes('submit')) return true;
+	const fields = document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('#szkopul-utils-submit-form [name="code"], #szkopul-utils-submit-form [name="file"]');
+	return Array.from(fields).some((field) => field.value.trim() !== '');
+}
+
 export async function appendVirtualContestPanel() {
 	const options = await getVirtualOptions();
 	if (!options.isRunning || !options.startTime || options.duration <= 0) return;
 
 	const endsAt = options.startTime + options.duration;
 	if (endsAt <= Date.now()) {
-		await saveVirtualOptions({...options, isRunning: false});
+		await finishVirtualContest(options.startTime);
 		return;
 	}
 
@@ -693,7 +699,8 @@ export async function appendVirtualContestPanel() {
 			if (virtualPanelIntervalId) window.clearInterval(virtualPanelIntervalId);
 			virtualPanelIntervalId = 0;
 			panel?.remove();
-			await saveVirtualOptions({...options, isRunning: false});
+			await finishVirtualContest(options.startTime);
+			if (!hasUnsentSolution()) window.location.reload();
 			return;
 		}
 		timer.textContent = formatRemaining(remaining);
