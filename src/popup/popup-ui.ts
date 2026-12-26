@@ -93,7 +93,7 @@ render(
             </button>
         </div>
 
-        <br><br>
+        <div style="height: 48px; flex-shrink: 0;"></div>
 
         <details style="width: 100%">
             <summary style="margin: 5px">${ t('popup_virtual_category_tasks') }</summary>
@@ -207,7 +207,7 @@ render(
             </div>
         </div>
 
-        <br><br>
+        <div style="height: 48px; flex-shrink: 0;"></div>
         
         <p class="bg-danger" style="margin: 7px; border-radius: 7px; padding: 5px; color: white;
         background: #8f1400 !important; font-size: 12px; position: absolute; z-index: 9; top: 40px;

@@ -138,7 +138,7 @@ async function getCurrentTabTodoItem() {
 function renderTODOEmpty() {
 	const container = document.getElementById('todo-table');
 	if (!container) return;
-	container.innerHTML = `<div style="opacity: .8; font-size: 12px; margin-top: 6px;">${ t('popup_todo_empty') }</div>`;
+	container.innerHTML = `<div style="opacity: .8; font-size: 12px; margin: 6px 12px 14px;">${ t('popup_todo_empty') }</div>`;
 }
 
 async function renderTODOTable() {

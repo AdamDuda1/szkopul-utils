@@ -4,11 +4,11 @@
 }
 
 html {
-    background: red; /*for debugging*/
+    background: #181a1b;
 }
 
 body, #home, #virtual, #virtual-running, #todo, #options, #confirmation {
-    width: 301px;
+    width: 331px;
     overflow-y: auto;
     height: 330px;
     background: #181a1b !important;
@@ -20,9 +20,7 @@ body, #home, #virtual, #virtual-running, #todo, #options, #confirmation {
 }
 
 #virtual, #virtual-running, #options, #confirmation {
-    width: 331px;
     position: relative;
-    left: 7px;
 }
 
 #virtual, #virtual-running, #confirmation { padding: 10px; }
@@ -44,6 +42,14 @@ select {
     position: relative;
     right: 4px;
     bottom: 6px;
+}
+
+select.form-control {
+    line-height: 1;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
 }
 
 body button h3 {
