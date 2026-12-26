@@ -148,7 +148,6 @@ export function languageSelectorFix(preferredLanguage: programmingLanguage) {
 			if (element.id.includes('prog_lang')) {
 				element.disabled = false;
 				element.value = preferredLanguage;
-				console.log(preferredLanguage);
 			}
 		}, 200); // TODO fix: sometimes doesnt load yet!
 	});

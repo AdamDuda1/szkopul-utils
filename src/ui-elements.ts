@@ -11,39 +11,12 @@ let pinnedContests: contest[];
 let virtualTasks: task[] = [];
 let todoTaskIds = new Set<string>();
 
-function pickStoredNumber(...values: unknown[]) {
-	for (const value of values) {
-		if (typeof value === 'number' && Number.isFinite(value) && value >= 0) return value;
-	}
-	return 0;
-}
-
 async function getDashboardStoredStats() {
-	const data = await browser.storage.local.get(null);
-	const nestedStats = (data.dashboardStats && typeof data.dashboardStats === 'object') ? data.dashboardStats as Record<string, unknown> : {};
-
-	const submittedCharsTotal = pickStoredNumber(
-		data.submittedCharsTotal,
-		data.submittedChars,
-		data.charsSubmitted,
-		nestedStats.submittedCharsTotal,
-		nestedStats.submittedChars,
-		nestedStats.charsSubmitted,
-	);
-
-	const submittedLinesTotal = pickStoredNumber(
-		data.submittedLinesTotal,
-		data.submittedLines,
-		data.linesSubmitted,
-		nestedStats.submittedLinesTotal,
-		nestedStats.submittedLines,
-		nestedStats.linesSubmitted,
-	);
-
-	return {submittedCharsTotal, submittedLinesTotal};
+	const {submittedCharsTotal, submittedLinesTotal} = await browser.storage.local.get([ 'submittedCharsTotal', 'submittedLinesTotal' ]);
+	return {submittedCharsTotal: Number(submittedCharsTotal) || 0, submittedLinesTotal: Number(submittedLinesTotal) || 0};
 }
 
-function buildMenu(id: string, name: string, problemSet: boolean, revealScoreButton: boolean) {
+function buildMenu(id: string, revealScoreButton: boolean) {
 	return `
 		<div class="btn-group">
             <button class="btn btn-outline-secondary dropdown-toggle add-to-contest-button ps-1 pe-2" type="button" data-bs-toggle="dropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -136,7 +109,7 @@ export async function appendProblemSetMenu(addToTODOAction: (id: string, name: s
 			const cell = document.createElement('td');
 
 			const renderCell = () => {
-				cell.innerHTML = buildMenu(id, name!, true, scoresHidden && scoreTd != null);
+				cell.innerHTML = buildMenu(id, scoresHidden && scoreTd != null);
 				attachHandlers();
 			};
 

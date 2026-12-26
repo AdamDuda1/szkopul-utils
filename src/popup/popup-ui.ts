@@ -1,13 +1,11 @@
 import { html, render } from 'lit';
 import { t } from '../globals.js';
 import { afterRender, init } from './popup';
-import { getOptions, optionsTemplate } from '../options';
 
 const browserFunctions = true; // Set this to false to test UI locally
-let optionsObject: optionsTemplate;
 
 setTimeout(async () => {
-	if (browserFunctions) optionsObject = await init();
+	if (browserFunctions) await init();
 	renderPopup();
 	if (browserFunctions) await afterRender();
 }, 10);
@@ -45,7 +43,6 @@ export function showTODO() {
 	document.getElementById('options')!.style.display = 'none';
 	document.getElementById('virtual')!.style.display = 'none';
 	document.getElementById('virtual-running')!.style.display = 'none';
-	// void renderTODOTable();
 }
 
 export function showOptions() {
@@ -81,12 +78,6 @@ render(
             <img src="../icons/ic-arrow-right.svg" alt="">
         </button>
 
-        <p class="bg-danger" style="margin: 7px; border-radius: 7px; padding: 5px; color: white;
-        background: #8f1400 !important; font-size: 12px; display: none;" id="refresh-pls-home">
-            ${ t('popup_home_refreshPls') }
-        </p>
-
-        ${''}
 	`, document.getElementById('home')!
 );
 
@@ -145,7 +136,6 @@ render(
                 </div>
             </div>
 
-            <!-- "Score by" option removed -->
         </details>
 
 
@@ -273,17 +263,6 @@ render(
             </select>
         </div>
 
-<!--        <div class="form-check form-switch switch-full d-flex align-items-center justify-content-between"-->
-<!--             style="min-height: auto;">-->
-<!--            <label for="hideTimerOption" class="mb-0 form-check-label">-->
-<!--                Automatically submit-->
-<!--                <span class="info">solutions when pasted or uploaded code is in the preferred language (works only with 'toggle editor' off)</span>-->
-<!--            </label>-->
-<!--            <div class="form-check form-switch m-0">-->
-<!--                <input class="form-check-input" type="checkbox" id="hideTimerOption">-->
-<!--            </div>-->
-<!--        </div>-->
-
         <div class="form-check form-switch switch-full d-flex align-items-center justify-content-between"
              style="min-height: auto;">
             <label for="inlineProblemStatementsOption" class="mb-0 form-check-label">
@@ -319,17 +298,6 @@ render(
 		${ t('popup_options_c_meta') }
 	</span>
 
-
-        <!--
-        <div style="display: flex; justify-content: space-between; width: 82%; margin-top: 7px; min-height: auto; align-items: center;">
-            <label for="whatsOnHomeOption">${ t('popup_options_whatsOnHome') }</label>
-            <select style="height: 25px; font-size: 17px; padding: 2px; width: auto;"
-                    class="form-control" name="whatsOnHomeOption" id="whatsOnHomeOption">
-                <option value="ss">${ t('popup_options_whatsOnHome_status') }</option>
-                <option value="qs">${ t('popup_options_whatsOnHome_quickSettings') }</option>
-            </select>
-        </div>
-        -->
 
         <div style="display: flex; justify-content: space-between; width: 82%; margin-top: 7px; min-height: auto;">
             <label for="lang">
@@ -373,23 +341,6 @@ render(
         <div id="popup-data-notice"
              style="display: none; width: 80%; margin-top: 6px; padding: 6px; border-radius: 6px; font-size: 12px; text-align: center; background: #2b3035;"></div>
 
-        <div id="popup-confirm"
-             style="display: none; width: 88%; margin-top: 6px; padding: 8px; border-radius: 8px; background: #2b3035; border: 1px solid #40464d;">
-            <div id="popup-confirm-message" style="font-size: 12px; margin-bottom: 8px;"></div>
-            <div style="display: flex; gap: 6px; justify-content: flex-end;">
-                <button id="popup-confirm-cancel" type="button" class="btn btn-secondary" style="padding: 4px 8px;">
-                    ${ t('popup_common_cancel') }
-                </button>
-                <button id="popup-confirm-accept" type="button" class="btn btn-danger" style="padding: 4px 8px;">
-                    ${ t('popup_common_confirm') }
-                </button>
-            </div>
-        </div>
-
-        <!--        <div class="form-group">-->
-        <!--            <label for="exampleInputFile">Import danych</label>-->
-        <!--            <input type="file" id="exampleInputFile" placeholder="Wybierz plik z danymi">-->
-        <!--        </div>-->
 	`, document.getElementById('options')!
 );
 
@@ -400,6 +351,5 @@ render(
 
 	document.getElementById('btn-backHome-virtual')?.addEventListener('click', backHome);
 	document.getElementById('btn-backHomeTODO')?.addEventListener('click', backHome);
-	document.getElementById('btn-backHome-running')?.addEventListener('click', backHome);
 	document.getElementById('btn-backHome-options')?.addEventListener('click', backHome);
 }

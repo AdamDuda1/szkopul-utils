@@ -16,64 +16,68 @@ export async function init() {
 
 export async function afterRender() {
 	void loadOptions();
-	void syncSzkopulStatus();
 	initTODOView();
 	await initVirtual();
 }
 
-function loadOptions() {
-	// HOME PAGE QUICK OPTIONS
-	// {
-	// 	(document.getElementById('hideScoresQuickOption') as HTMLInputElement).checked = optionsObject.hideScores;
-	// 	(document.getElementById('hideScoresQuickOption') as HTMLInputElement).addEventListener('change', () => {
-	// 		optionsObject!.hideScores = (document.getElementById('hideScoresQuickOption') as HTMLInputElement).checked as boolean;
-	// 		saveOptions(optionsObject!).then(() => document.getElementById('refresh-pls-home')!.style.display = 'flex');
-	// 	});
-	// }
+async function refreshSzkopulTab() {
+	const [ tab ] = await browser.tabs.query({active: true, currentWindow: true});
+	const url = tab?.url ?? '';
+	if (!url.startsWith('https://szkopul.edu.pl/') || url.includes('submit')) return false;
 
+	await browser.tabs.reload(tab.id);
+	return true;
+}
+
+async function refreshAfterOptionChange() {
+	const refreshed = await refreshSzkopulTab();
+	document.getElementById('refresh-pls-options')!.style.display = refreshed ? 'none' : 'flex';
+}
+
+function loadOptions() {
 	// OPTIONS => FIXES AND FEATURES
 	{
 		(document.getElementById('hideScoresOption') as HTMLInputElement).checked = optionsObject.hideScores;
 		(document.getElementById('hideScoresOption') as HTMLInputElement).addEventListener('change', () => {
 			optionsObject!.hideScores = (document.getElementById('hideScoresOption') as HTMLInputElement).checked as boolean;
-			saveOptions(optionsObject!).then(() => document.getElementById('refresh-pls-options')!.style.display = 'flex');
+			saveOptions(optionsObject!).then(refreshAfterOptionChange);
 		});
 
 		(document.getElementById('hideRulesTabOption') as HTMLInputElement).checked = optionsObject.hideRulesTab;
 		(document.getElementById('hideRulesTabOption') as HTMLInputElement).addEventListener('change', () => {
 			optionsObject!.hideRulesTab = (document.getElementById('hideRulesTabOption') as HTMLInputElement).checked as boolean;
-			saveOptions(optionsObject!).then(() => document.getElementById('refresh-pls-options')!.style.display = 'flex');
+			saveOptions(optionsObject!).then(refreshAfterOptionChange);
 		});
 
 		(document.getElementById('hideInitReportBadgesOption') as HTMLInputElement).checked = optionsObject.hideInitReportBadges;
 		(document.getElementById('hideInitReportBadgesOption') as HTMLInputElement).addEventListener('change', () => {
 			optionsObject!.hideInitReportBadges = (document.getElementById('hideInitReportBadgesOption') as HTMLInputElement).checked as boolean;
-			saveOptions(optionsObject!).then(() => document.getElementById('refresh-pls-options')!.style.display = 'flex');
+			saveOptions(optionsObject!).then(refreshAfterOptionChange);
 		});
 
 		(document.getElementById('preferredLang') as HTMLSelectElement).value = optionsObject.preferredLanguage;
 		(document.getElementById('preferredLang') as HTMLSelectElement).addEventListener('change', () => {
 			optionsObject!.preferredLanguage = (document.getElementById('preferredLang') as HTMLSelectElement).value as programmingLanguage;
-			saveOptions(optionsObject!).then(() => document.getElementById('refresh-pls-options')!.style.display = 'flex');
+			saveOptions(optionsObject!).then(refreshAfterOptionChange);
 		});
 
 
 		(document.getElementById('inlineProblemStatementsOption') as HTMLInputElement).checked = optionsObject.inlineProblemStatements;
 		(document.getElementById('inlineProblemStatementsOption') as HTMLInputElement).addEventListener('change', () => {
 			optionsObject!.inlineProblemStatements = (document.getElementById('inlineProblemStatementsOption') as HTMLInputElement).checked as boolean;
-			saveOptions(optionsObject!).then(() => document.getElementById('refresh-pls-options')!.style.display = 'flex');
+			saveOptions(optionsObject!).then(refreshAfterOptionChange);
 		});
 
 		(document.getElementById('statementsOnSamePageOption') as HTMLInputElement).checked = optionsObject.statementsOnSamePage;
 		(document.getElementById('statementsOnSamePageOption') as HTMLInputElement).addEventListener('change', () => {
 			optionsObject!.statementsOnSamePage = (document.getElementById('statementsOnSamePageOption') as HTMLInputElement).checked as boolean;
-			saveOptions(optionsObject!).then(() => document.getElementById('refresh-pls-options')!.style.display = 'flex');
+			saveOptions(optionsObject!).then(refreshAfterOptionChange);
 		});
 
 		(document.getElementById('showProblemSolveCountsOption') as HTMLInputElement).checked = optionsObject.showProblemSolveCounts;
 		(document.getElementById('showProblemSolveCountsOption') as HTMLInputElement).addEventListener('change', () => {
 			optionsObject!.showProblemSolveCounts = (document.getElementById('showProblemSolveCountsOption') as HTMLInputElement).checked as boolean;
-			saveOptions(optionsObject!).then(() => document.getElementById('refresh-pls-options')!.style.display = 'flex');
+			saveOptions(optionsObject!).then(refreshAfterOptionChange);
 		});
 
 	}
@@ -83,7 +87,7 @@ function loadOptions() {
 		(document.getElementById('lang') as HTMLSelectElement).value = optionsObject!.lang;
 		document.getElementById('lang')!.addEventListener('change', () => {
 			optionsObject!.lang = (document.getElementById('lang') as HTMLSelectElement).value as lang;
-			saveOptions(optionsObject!).then(() => window.location.reload());
+			saveOptions(optionsObject!).then(refreshSzkopulTab).then(() => window.location.reload());
 		});
 
 		document.getElementById('btn-importData')?.addEventListener('click', () => {
@@ -247,25 +251,7 @@ function initTODOView() {
 		void renderTODOTable();
 	});
 
-	const addExternalButton = document.getElementById('btn-addTodoExternal');
 	const addCurrentButton = document.getElementById('btn-addTodoCurrent');
-	const externalUrlInput = document.getElementById('todo-external-url') as HTMLInputElement | null;
-	const externalNameInput = document.getElementById('todo-external-name') as HTMLInputElement | null;
-	const addExternalTodo = async () => {
-		const parsedUrl = parseExternalTodoUrl(externalUrlInput?.value ?? '');
-		if (!parsedUrl) return;
-
-		const title = externalNameInput?.value.trim() ?? '';
-		await addToTODOAction(parsedUrl, title, addExternalButton as HTMLElement | null);
-
-		if (externalUrlInput) externalUrlInput.value = '';
-		if (externalNameInput) externalNameInput.value = '';
-		void renderTODOTable();
-	};
-
-	addExternalButton?.addEventListener('click', () => {
-		void addExternalTodo();
-	});
 
 	addCurrentButton?.addEventListener('click', () => {
 		void (async () => {
@@ -275,18 +261,6 @@ function initTODOView() {
 			await addToTODOAction(currentTabTodo.url, currentTabTodo.title, addCurrentButton as HTMLElement | null);
 			void renderTODOTable();
 		})();
-	});
-
-	externalUrlInput?.addEventListener('keydown', (event) => {
-		if (event.key !== 'Enter') return;
-		event.preventDefault();
-		void addExternalTodo();
-	});
-
-	externalNameInput?.addEventListener('keydown', (event) => {
-		if (event.key !== 'Enter') return;
-		event.preventDefault();
-		void addExternalTodo();
 	});
 
 	todoViewInitialized = true;
@@ -313,116 +287,6 @@ function formatRemaining(ms: number) {
 	const minutes = Math.floor((totalSeconds % 3600) / 60);
 	const seconds = totalSeconds % 60;
 	return `${ hours.toString().padStart(2, '0') }:${ minutes.toString().padStart(2, '0') }:${ seconds.toString().padStart(2, '0') }`;
-}
-
-type SzkopulStatusResponse = {
-	isUp: boolean;
-	lastCrashTime: string;
-	lastRecoveryTime: string;
-	downtimeCount: number;
-};
-
-let szkopulStatusIntervalId = 0;
-
-function formatStatusDuration(ms: number) {
-	const totalMinutes = Math.max(0, Math.floor(ms / 60000));
-	const days = Math.floor(totalMinutes / (24 * 60));
-	const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
-	const minutes = totalMinutes % 60;
-
-	if (days > 0) return `${ days }d ${ hours }h ${ minutes }m`;
-	if (hours > 0) return `${ hours }h ${ minutes }m`;
-	return `${ minutes }m`;
-}
-
-function setSzkopulStatusState(state: 'online' | 'offline' | 'unknown') {
-	const dot = document.getElementById('szkopulStatusDot');
-	const stateEl = document.getElementById('szkopulStatusState');
-	if (!dot || !stateEl) return;
-
-	if (state === 'online') {
-		dot.style.background = '#1fb86a';
-		stateEl.textContent = t('popup_status_online');
-		return;
-	}
-
-	if (state === 'offline') {
-		dot.style.background = '#dc3545';
-		stateEl.textContent = t('popup_status_offline');
-		return;
-	}
-
-	dot.style.background = '#f0ad4e';
-	stateEl.textContent = t('popup_status_unknown');
-}
-
-function stopSzkopulStatusTicker() {
-	if (!szkopulStatusIntervalId) return;
-	window.clearInterval(szkopulStatusIntervalId);
-	szkopulStatusIntervalId = 0;
-}
-
-function startSzkopulStatusTicker(fromMs: number, isUp: boolean) {
-	const upForEl = document.getElementById('szkopulStatusUpFor');
-	if (!upForEl) return;
-
-	const update = () => {
-		const duration = Date.now() - fromMs;
-		upForEl.textContent = `${ formatStatusDuration(duration) }${ isUp ? '' : t('popup_status_downSuffix') }`;
-	};
-
-	update();
-	stopSzkopulStatusTicker();
-	szkopulStatusIntervalId = window.setInterval(update, 30_000);
-}
-
-async function syncSzkopulStatus() {
-	const upForEl = document.getElementById('szkopulStatusUpFor');
-	const metaEl = document.getElementById('szkopulStatusRecordUptime');
-	if (!upForEl || !metaEl) return;
-
-	const setUnavailable = () => {
-		stopSzkopulStatusTicker();
-		setSzkopulStatusState('unknown');
-		upForEl.textContent = '--';
-		metaEl.textContent = t('popup_status_apiUnavailable');
-	};
-
-	setSzkopulStatusState('unknown');
-	upForEl.textContent = '...';
-	metaEl.textContent = t('popup_status_loading');
-
-	try {
-		const response = await fetch('https://czywyjebalohomika.xyz/api/status', {cache: 'no-store'});
-		if (!response.ok) {
-			setUnavailable();
-			return;
-		}
-
-		const data = await response.json() as SzkopulStatusResponse;
-		if (
-			typeof data.isUp !== 'boolean'
-			|| typeof data.lastCrashTime !== 'string'
-			|| typeof data.lastRecoveryTime !== 'string'
-			|| typeof data.downtimeCount !== 'number'
-		) {
-			setUnavailable();
-			return;
-		}
-
-		const fromTime = Date.parse(data.isUp ? data.lastRecoveryTime : data.lastCrashTime);
-		if (!Number.isFinite(fromTime)) {
-			setUnavailable();
-			return;
-		}
-
-		setSzkopulStatusState(data.isUp ? 'online' : 'offline');
-		const crashCount = Math.max(0, data.downtimeCount);
-		metaEl.textContent = `${ crashCount } ${ crashCount === 1 ? t('popup_status_crash_singular') : t('popup_status_crash_plural') }`;
-		startSzkopulStatusTicker(fromTime, data.isUp);
-	} catch {
-		setUnavailable();
-	}
 }
 
 async function syncVirtualRunningPage() {
@@ -495,7 +359,6 @@ async function syncVirtualRunningPage() {
 		}
 	}, 1000);
 
-	// build settings summary without "score by"
 	const settingsParts: string[] = [];
 	if (options.hideScores) settingsParts.push(t('popup_home_hideScores'));
 	if (options.blockOtherSubpages) settingsParts.push(t('popup_virtual_blockOtherSubpages'));
@@ -574,8 +437,6 @@ async function initVirtual() {
 		});
 	});
 
-	// "Score by" option removed; nothing to handle here
-
 	document.getElementById('btn-startVirtual')?.addEventListener('click', async () => {
 		const hours = Number((document.getElementById('virtualSetupHours') as HTMLInputElement | null)?.value ?? 0);
 		const minutes = Number((document.getElementById('virtualSetupMinutes') as HTMLInputElement | null)?.value ?? 0);
@@ -596,6 +457,7 @@ async function initVirtual() {
 			isRunning: true
 		});
 
+		void refreshSzkopulTab();
 		showPopupNotice(t('popup_virtual_started'));
 		void syncVirtualRunningPage();
 	});
@@ -603,6 +465,7 @@ async function initVirtual() {
 	document.getElementById('btn-stopVirtual')?.addEventListener('click', async () => {
 		const currentOptions = await getVirtualOptions();
 		await saveVirtualOptions({...currentOptions, isRunning: false});
+		void refreshSzkopulTab();
 		showPopupNotice(t('popup_virtual_running_stopped'));
 		document.getElementById('virtual-running')!.style.display = 'none';
 		document.getElementById('home')!.style.display = 'flex';

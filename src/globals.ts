@@ -25,10 +25,6 @@ export const translations = {
 		popup_home_options: 'Opcje',
 		popup_home_refreshPls: 'Zapisano, odśwież stronę, aby zmiany zostały zastosowane',
 
-		popup_home_szkopulStatusUpFor: 'Szkopuł działa już od',
-		popup_home_szkopulStatusRecordUptime: 'Rekordowy uptime to',
-		popup_home_szkopulStatusMore: 'z czywyjebalohomika.xyz, @lcd.101',
-
 		popup_home_hideScores: 'Ukryj wyniki',
 		dashboard_stats_lastMonth: 'rozwiązanych w ostatnim miesiącu',
 		dashboard_stats_today: 'rozwiązanych dzisiaj',
@@ -42,10 +38,7 @@ export const translations = {
 		home_search_placeholder: 'Wyszukaj zadanie po nazwie lub tagu',
 		home_search_submit: 'Szukaj',
 		home_search_noHints: 'Brak podpowiedzi',
-		dashboard_randomTask: 'Losowe zadanie',
 		dashboard_randomTaskTODO: 'Losowe zadanie z TODO',
-		dashboard_seeStats: 'Zobacz staty',
-		dashboard_noRandomTask: 'Brak zadań do losowania.',
 
 		popup_virtual_title: 'Konkurs wirtualny',
 		popup_virtual_category_tasks: 'Zadania',
@@ -54,9 +47,6 @@ export const translations = {
 		popup_virtual_noVirtualTasks: 'Brak zadań! Dodaj je przez bazę zadań lub z archiwum.',
 		popup_virtual_category_optionsOverride: 'Opcje konkursu',
 		popup_virtual_blockOtherSubpages: 'Blokuj niepowiązane podstrony',
-		popup_virtual_scoreBy: 'Wynik liczony wg',
-		popup_virtual_scoreBy_best: 'najlepszy wynik',
-		popup_virtual_scoreBy_last: 'ostatnie zgłoszenie',
 		popup_virtual_running: 'Trwa konkurs',
 		popup_virtual_running_left: 'Pozostały czas',
 		popup_virtual_running_tasks: 'Zadania',
@@ -90,10 +80,8 @@ export const translations = {
 		popup_data_confirm_delete_all: 'Usunąć wszystkie dane rozszerzenia?',
 		popup_data_import_success: 'Zaimportowano dane.',
 		popup_data_import_invalid: 'Nie udało się zaimportować danych. Sprawdź plik JSON.',
-		popup_data_delete_success: 'Wszystkie dane zostały usunięte.',
 		popup_common_confirm: 'Potwierdź',
 		popup_common_cancel: 'Anuluj',
-		popup_data_import_pick_file: 'Wybierz plik JSON do importu.',
 
 		popup_todo_title: 'Do zrobienia',
 		popup_todo_empty: 'Brak zadań na liście.',
@@ -105,19 +93,6 @@ export const translations = {
 		popup_todo_addThisSite: 'Dodaj tą stronę',
 
 		popup_virtual_start: 'START',
-
-		popup_status_online: 'ONLINE',
-		popup_status_offline: 'OFFLINE',
-		popup_status_unknown: 'NIEZNANY',
-		popup_status_loading: 'Ładowanie...',
-		popup_status_apiUnavailable: 'API niedostępne',
-		popup_status_downSuffix: ' (wywalił sie)',
-		popup_status_crash_singular: 'awaria',
-		popup_status_crash_plural: 'awarie',
-
-		popup_options_whatsOnHome: 'Na stronie głównej',
-		popup_options_whatsOnHome_status: 'status Szkopuła',
-		popup_options_whatsOnHome_quickSettings: 'szybkie ustawienia',
 
 		notes_title: 'Notatki do',
 		notes_placeholder: 'Twoje notatki do tego zadania...',
@@ -179,10 +154,6 @@ export const translations = {
 		popup_home_options: 'Options',
 		popup_home_refreshPls: 'Saved, please refresh the page to apply changes',
 
-		popup_home_szkopulStatusUpFor: 'Szkopul has been up for',
-		popup_home_szkopulStatusRecordUptime: 'Record uptime is',
-		popup_home_szkopulStatusMore: 'from czywyjebalohomika.xyz, @lcd.101',
-
 		popup_home_hideScores: 'Hide scores',
 		dashboard_stats_lastMonth: 'solved in the last month',
 		dashboard_stats_today: 'solved today',
@@ -196,10 +167,7 @@ export const translations = {
 		home_search_placeholder: 'Search problems by name or tag',
 		home_search_submit: 'Search',
 		home_search_noHints: 'No suggestions',
-		dashboard_randomTask: 'Random task',
 		dashboard_randomTaskTODO: 'Random task from TODO',
-		dashboard_seeStats: 'See stats',
-		dashboard_noRandomTask: 'No tasks available for random pick.',
 
 		popup_virtual_title: 'Virtual contest',
 		popup_virtual_category_tasks: 'Tasks',
@@ -208,9 +176,6 @@ export const translations = {
 		popup_virtual_noVirtualTasks: 'No tasks! Add them through the task database or from the archive.',
 		popup_virtual_category_optionsOverride: 'Contest options',
 		popup_virtual_blockOtherSubpages: 'Block unrelated subpages',
-		popup_virtual_scoreBy: 'Score by',
-		popup_virtual_scoreBy_best: 'best score',
-		popup_virtual_scoreBy_last: 'last submission',
 		popup_virtual_running: 'Contest running',
 		popup_virtual_running_left: 'Time left',
 		popup_virtual_running_tasks: 'Tasks',
@@ -244,10 +209,8 @@ export const translations = {
 		popup_data_confirm_delete_all: 'Delete all extension data?',
 		popup_data_import_success: 'Data imported successfully.',
 		popup_data_import_invalid: 'Failed to import data. Please check the JSON file.',
-		popup_data_delete_success: 'All data has been deleted.',
 		popup_common_confirm: 'Confirm',
 		popup_common_cancel: 'Cancel',
-		popup_data_import_pick_file: 'Choose a JSON file to import.',
 
 		popup_todo_title: 'To-do',
 		popup_todo_empty: 'No tasks in the list.',
@@ -259,19 +222,6 @@ export const translations = {
 		popup_todo_addThisSite: 'Add this site',
 
 		popup_virtual_start: 'START',
-
-		popup_status_online: 'ONLINE',
-		popup_status_offline: 'OFFLINE',
-		popup_status_unknown: 'UNKNOWN',
-		popup_status_loading: 'Loading...',
-		popup_status_apiUnavailable: 'API unavailable',
-		popup_status_downSuffix: ' (down)',
-		popup_status_crash_singular: 'crash',
-		popup_status_crash_plural: 'crashes',
-
-		popup_options_whatsOnHome: 'On home',
-		popup_options_whatsOnHome_status: 'Szkopul status',
-		popup_options_whatsOnHome_quickSettings: 'quick settings',
 
 		notes_title: 'Notes for',
 		notes_placeholder: 'Your notes for this task...',

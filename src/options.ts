@@ -15,7 +15,6 @@ export type optionsTemplate = {
 	inlineProblemStatements: boolean,
 	statementsOnSamePage: boolean,
 	showProblemSolveCounts: boolean,
-	whatsOnHomeOption: 'qs' | 'status',
 }
 
 const DEFAULT_OPTIONS: optionsTemplate = {
@@ -27,7 +26,6 @@ const DEFAULT_OPTIONS: optionsTemplate = {
 	inlineProblemStatements: false,
 	statementsOnSamePage: false,
 	showProblemSolveCounts: true,
-	whatsOnHomeOption: 'qs',
 };
 
 export async function getOptions(): Promise<optionsTemplate> {
