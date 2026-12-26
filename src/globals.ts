@@ -161,6 +161,7 @@ export const translations = {
 		pageBlockedMessage2: 'Wybierz jedno z zadań z panelu po lewej lub wcześnie zakończ konkurs w panelu rozszerzenia.',
 
 		archive_forAll: 'Dla wszystkich:',
+		archive_attempted: 'próbowano {percent}% zadań',
 		archive_random: 'Losowe zadań z tego konkursu',
 		archive_contest: 'Konkurs wirtualny z zadaniami z tego konkursu',
 		archive_replaceTaskInVirtual: 'Czy na pewno chcesz zastąpić wszystkie zadania konkursu wirtualnego zadaniami z tego konkursu?',
@@ -311,6 +312,7 @@ export const translations = {
 		pageBlockedMessage2: 'Please select one of the tasks from the panel on the left or finish the contest early in the extension panel.',
 
 		archive_forAll: 'For all:',
+		archive_attempted: 'attempted {percent}% of tasks',
 		archive_random: 'Random from tasks from this contest',
 		archive_contest: 'Virtual contest with tasks from this contest',
 		archive_replaceTaskInVirtual: 'Are you sure you want to replace all the tasks for virtual contest with tasks from this contest?',

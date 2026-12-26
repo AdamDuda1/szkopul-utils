@@ -56,6 +56,9 @@ export function hideScores() {
             color: white !important;
             background-color: #6c757d !important;
 		}
+        .percentage-info:not([data-utils-attempted]) {
+            visibility: hidden !important;
+		}
 		
         [id*="report"] > article:first-of-type, .container-fluid.body .row > div:first-of-type > article {
             display: none !important;                       /* TODO: ^ not safe probably*/ /*IT INDEED WAS NOT SAFE*/
@@ -68,6 +71,20 @@ export function hideScores() {
     `;
 
 	attachCSS(css);
+
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showAttemptedPercentages, {once: true});
+	else showAttemptedPercentages();
+}
+
+function showAttemptedPercentages() {
+	document.querySelectorAll<HTMLElement>('.problemgroup-heading .percentage-info').forEach((info) => {
+		const cells = Array.from(info.closest('.problemgroup-heading')!.nextElementSibling?.querySelectorAll('.task-archive-score') ?? []);
+		if (cells.length === 0) return;
+
+		const attempted = cells.filter((cell) => cell.querySelector('.badge')).length;
+		info.textContent = `[${ t('archive_attempted').replace('{percent}', (100 * attempted / cells.length).toFixed(1)) }]`;
+		info.dataset.utilsAttempted = '1';
+	});
 }
 
 export function hideInitReportBadges() {
