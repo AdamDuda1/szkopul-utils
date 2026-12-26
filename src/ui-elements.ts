@@ -3,186 +3,13 @@ import { DEBUG, t, contest, task } from './globals';
 import { getRandomTODOItem, getTODO, addToTODOAction } from './todo';
 import { addVirtualTask, getVirtualOptions, getVirtualTasks, removeVirtualTask, saveVirtualOptions } from './virtual';
 import { getOptions, getPinnedContests, optionsTemplate, savePinnedContests } from './options';
+import { submissionsById, syncSubmissionHistory } from './submission-history';
 import browser from 'webextension-polyfill';
 
 let optionsObject: optionsTemplate;
 let pinnedContests: contest[];
 let virtualTasks: task[] = [];
 let todoTaskIds = new Set<string>();
-const TASK_SOLVED_EVENT = 'szkopul-utils:taskSolved';
-const KEY_TASK_SOLVED_HISTORY = 'taskSolvedHistory';
-const KEY_TASK_SOLVED_PENDING = 'szkopul-utils:taskSolvedPending';
-const KEY_SUBMITTED_CHARS_PENDING = 'szkopul-utils:submittedCharsPending';
-
-type SolvedHistoryEntry = {
-	problemId: string;
-	solvedAt: string;
-};
-
-type TaskSolvedEventPayload = {
-	problemId?: string;
-	solvedAt?: string | number | Date;
-};
-
-function normalizeProblemId(problemId = '') {
-	const trimmed = problemId.trim();
-	if (!trimmed) return '';
-
-	const normalizeFromPath = (pathname: string) => {
-		const fromProblemset = pathname.match(/\/problemset\/problem\/([^/]+)/)?.[1];
-		if (fromProblemset) return decodeURIComponent(fromProblemset);
-		const fromSubmit = pathname.match(/\/submit\/([^/]+)/)?.[1];
-		if (fromSubmit) return decodeURIComponent(fromSubmit);
-		return '';
-	};
-
-	try {
-		const url = new URL(trimmed, window.location.origin);
-		return normalizeFromPath(url.pathname) || trimmed.replace(/\/+$/, '');
-	} catch {
-		return normalizeFromPath(trimmed) || trimmed.replace(/\/+$/, '');
-	}
-}
-
-export function emitTaskSolved(problemId = '', chars: number, solvedAt = new Date()) {
-	const parsedSolvedAt = parseTaskSolvedDate(solvedAt) ?? new Date();
-	const normalizedProblemId = normalizeProblemId(problemId);
-	const normalizedChars = Number.isFinite(chars) && chars > 0 ? Math.floor(chars) : 0;
-	queuePendingSolvedEntry(normalizedProblemId, parsedSolvedAt);
-	if (normalizedChars > 0) queuePendingSubmittedChars(normalizedChars);
-	void flushPendingSolvedHistory();
-	if (normalizedChars > 0) void flushPendingSubmittedChars();
-
-	window.dispatchEvent(new CustomEvent(TASK_SOLVED_EVENT, {
-		detail: {problemId: normalizedProblemId, solvedAt: parsedSolvedAt.toISOString()}
-	}));
-}
-
-function queuePendingSubmittedChars(chars: number) {
-	if (!Number.isFinite(chars) || chars <= 0) return;
-
-	try {
-		const current = Number(localStorage.getItem(KEY_SUBMITTED_CHARS_PENDING) ?? '0');
-		const safeCurrent = Number.isFinite(current) && current > 0 ? Math.floor(current) : 0;
-		localStorage.setItem(KEY_SUBMITTED_CHARS_PENDING, String(safeCurrent + Math.floor(chars)));
-	} catch {
-		// ignore localStorage write issues
-	}
-}
-
-async function flushPendingSubmittedChars() {
-	let pendingChars = 0;
-	try {
-		const raw = Number(localStorage.getItem(KEY_SUBMITTED_CHARS_PENDING) ?? '0');
-		pendingChars = Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
-		if (pendingChars <= 0) return;
-		localStorage.removeItem(KEY_SUBMITTED_CHARS_PENDING);
-	} catch {
-		return;
-	}
-
-	try {
-		const data = await browser.storage.local.get('submittedCharsTotal');
-		const current = pickStoredNumber(data.submittedCharsTotal);
-		await browser.storage.local.set({submittedCharsTotal: current + pendingChars});
-	} catch {
-		queuePendingSubmittedChars(pendingChars);
-	}
-}
-
-function queuePendingSolvedEntry(problemId: string, solvedAt: Date) {
-	if (!problemId) return;
-
-	try {
-		const raw = localStorage.getItem(KEY_TASK_SOLVED_PENDING);
-		const pending = Array.isArray(JSON.parse(raw ?? '[]')) ? JSON.parse(raw ?? '[]') as unknown[] : [];
-		const normalizedPending = pending.filter((entry) => {
-			if (!entry || typeof entry !== 'object') return false;
-			const item = entry as Partial<SolvedHistoryEntry>;
-			return typeof item.problemId === 'string' && typeof item.solvedAt === 'string';
-		});
-		normalizedPending.push({problemId, solvedAt: solvedAt.toISOString()});
-		localStorage.setItem(KEY_TASK_SOLVED_PENDING, JSON.stringify(normalizedPending));
-	} catch {
-		// ignore localStorage write issues
-	}
-}
-
-async function flushPendingSolvedHistory() {
-	let pending: SolvedHistoryEntry[] = [];
-	try {
-		const raw = localStorage.getItem(KEY_TASK_SOLVED_PENDING);
-		const parsed = JSON.parse(raw ?? '[]');
-		if (!Array.isArray(parsed) || parsed.length === 0) return;
-		pending = parsed.filter((entry) => {
-			if (!entry || typeof entry !== 'object') return false;
-			const item = entry as Partial<SolvedHistoryEntry>;
-			return typeof item.problemId === 'string' && typeof item.solvedAt === 'string';
-		}) as SolvedHistoryEntry[];
-		if (pending.length === 0) {
-			localStorage.removeItem(KEY_TASK_SOLVED_PENDING);
-			return;
-		}
-	} catch {
-		return;
-	}
-
-	for (const entry of pending) {
-		const parsedDate = parseDate(entry.solvedAt);
-		if (!parsedDate) continue;
-		await appendSolvedHistoryEntry(entry.problemId, parsedDate);
-	}
-
-	try {
-		localStorage.removeItem(KEY_TASK_SOLVED_PENDING);
-	} catch {
-		// ignore localStorage cleanup issues
-	}
-}
-
-async function appendSolvedHistoryEntry(problemId: string, solvedAt: Date) {
-	if (!problemId) return;
-
-	const data = await browser.storage.local.get(KEY_TASK_SOLVED_HISTORY);
-	const rawHistory = data[KEY_TASK_SOLVED_HISTORY];
-	const history = Array.isArray(rawHistory) ? rawHistory : [];
-
-	const dayKey = toDateKey(solvedAt);
-	const dedupeKey = `${ problemId }|${ dayKey }`;
-	const dedupedHistory = history.filter((entry) => {
-		if (!entry || typeof entry !== 'object') return false;
-		const normalized = entry as Partial<SolvedHistoryEntry>;
-		if (typeof normalized.problemId !== 'string') return false;
-		if (typeof normalized.solvedAt !== 'string') return false;
-		const parsedDate = parseDate(normalized.solvedAt);
-		if (!parsedDate) return false;
-		return `${ normalized.problemId }|${ toDateKey(parsedDate) }` !== dedupeKey;
-	});
-
-	dedupedHistory.push({problemId, solvedAt: solvedAt.toISOString()});
-	await browser.storage.local.set({[KEY_TASK_SOLVED_HISTORY]: dedupedHistory});
-}
-
-async function getSolvedDashboardEntries() {
-	await flushPendingSolvedHistory();
-
-	const data = await browser.storage.local.get(KEY_TASK_SOLVED_HISTORY);
-	const rawHistory = data[KEY_TASK_SOLVED_HISTORY];
-	const source = Array.isArray(rawHistory) ? rawHistory : [];
-
-	const entries: Array<{problemId: string, date: Date}> = [];
-	for (const entry of source) {
-		if (!entry || typeof entry !== 'object') continue;
-		const normalized = entry as Partial<SolvedHistoryEntry>;
-		if (typeof normalized.problemId !== 'string' || typeof normalized.solvedAt !== 'string') continue;
-		const parsedDate = parseDate(normalized.solvedAt);
-		if (!parsedDate) continue;
-		parsedDate.setHours(0, 0, 0, 0);
-		entries.push({problemId: normalizeProblemId(normalized.problemId), date: parsedDate});
-	}
-
-	return entries;
-}
 
 function pickStoredNumber(...values: unknown[]) {
 	for (const value of values) {
@@ -192,8 +19,6 @@ function pickStoredNumber(...values: unknown[]) {
 }
 
 async function getDashboardStoredStats() {
-	await flushPendingSubmittedChars();
-
 	const data = await browser.storage.local.get(null);
 	const nestedStats = (data.dashboardStats && typeof data.dashboardStats === 'object') ? data.dashboardStats as Record<string, unknown> : {};
 
@@ -215,41 +40,7 @@ async function getDashboardStoredStats() {
 		nestedStats.linesSubmitted,
 	);
 
-	const solvedSiteTotal = pickStoredNumber(
-		data.solvedSiteTotal,
-		data.siteSolvedTotal,
-		data.solvedTotal,
-		data.site,
-		nestedStats.solvedSiteTotal,
-		nestedStats.siteSolvedTotal,
-		nestedStats.solvedTotal,
-		nestedStats.site,
-	);
-
-	return {submittedCharsTotal, submittedLinesTotal, solvedSiteTotal};
-}
-
-function parseTaskSolvedDate(raw: TaskSolvedEventPayload['solvedAt']) {
-	if (raw instanceof Date) return Number.isNaN(raw.getTime()) ? null : raw;
-	if (typeof raw === 'number') {
-		const date = new Date(raw);
-		return Number.isNaN(date.getTime()) ? null : date;
-	}
-	if (typeof raw === 'string') return parseDate(raw);
-	return null;
-}
-
-function onTaskSolved(handler: (problemId: string, date: Date) => void) {
-	const listener = (event: Event) => {
-		const payload = (event as CustomEvent<TaskSolvedEventPayload>)?.detail;
-		const date = parseTaskSolvedDate(payload?.solvedAt);
-		if (!date) return;
-		date.setHours(0, 0, 0, 0);
-		handler(payload?.problemId ?? '', date);
-	};
-
-	window.addEventListener(TASK_SOLVED_EVENT, listener);
-	return () => window.removeEventListener(TASK_SOLVED_EVENT, listener);
+	return {submittedCharsTotal, submittedLinesTotal};
 }
 
 function buildMenu(id: string, name: string, problemSet: boolean, revealScoreButton: boolean) {
@@ -313,7 +104,7 @@ export async function appendProblemSetMenu(addToTODOAction: (id: string, name: s
 	// render(menuHTML(), ( as HTMLDivElement)!);
 	// document.querySelector('.problem-title.text-center.content-row > h1')?.insertAdjacentHTML('afterend', menuHTML());
 
-	if (!window.location.href.includes('/problemset')) return;
+	if (!window.location.href.includes('/problemset') || window.location.pathname.includes('/problemset/problem/')) return;
 	let validRows = false;
 
 	const rows = document.querySelectorAll('tr');
@@ -517,34 +308,15 @@ function toDateKey(date: Date) {
 	return `${ yyyy }-${ mm }-${ dd }`;
 }
 
-function parseDate(raw: string) {
-	const trimmed = raw.trim();
-	if (!trimmed) return null;
-
-	const parsed = new Date(trimmed);
-	if (!Number.isNaN(parsed.getTime())) return parsed;
-
-	const monthDayMatch = trimmed.match(/^(\d{2})-(\d{2})\s+(\d{2}):(\d{2}):(\d{2})$/);
-	if (monthDayMatch) {
-		let year = new Date().getFullYear();
-		const [ , mm, dd, hh, min, ss ] = monthDayMatch;
-		let monthDayParsed = new Date(year, Number(mm) - 1, Number(dd), Number(hh), Number(min), Number(ss));
-		if (monthDayParsed.getTime() > Date.now() + 24 * 60 * 60 * 1000) {
-			year -= 1;
-			monthDayParsed = new Date(year, Number(mm) - 1, Number(dd), Number(hh), Number(min), Number(ss));
-		}
-		if (!Number.isNaN(monthDayParsed.getTime())) return monthDayParsed;
+function getHeatColor(value: number) {
+	if (localStorage.getItem('dark-mode') !== 'enabled') {
+		if (value <= 0) return '#ebedf0';
+		if (value === 1) return '#9be9a8';
+		if (value <= 3) return '#40c463';
+		if (value <= 6) return '#30a14e';
+		return '#216e39';
 	}
 
-	const dotMatch = trimmed.match(/^(\d{2})\.(\d{2})\.(\d{4})/);
-	if (!dotMatch) return null;
-
-	const [ , dd, mm, yyyy ] = dotMatch;
-	const dotParsed = new Date(`${ yyyy }-${ mm }-${ dd }T00:00:00`);
-	return Number.isNaN(dotParsed.getTime()) ? null : dotParsed;
-}
-
-function getHeatColor(value: number) {
 	if (value <= 0) return '#2d333b';
 	if (value === 1) return '#0e4429';
 	if (value <= 3) return '#006d32';
@@ -617,9 +389,10 @@ export async function pinContestButtons() {
 		};
 
 		td.style.display = 'flex';
+		td.style.alignItems = 'center';
 
 		let btnDiv = document.createElement('div');
-		btnDiv.style = 'display: flex; position: relative; top: 1px; left: 5px; cursor: pointer; color: gray;';
+		btnDiv.style = 'display: flex; position: relative; left: 5px; cursor: pointer; color: gray;';
 		btnDiv.setAttribute('data-pin-button-href', thisContest.href);
 		btnDiv.addEventListener('mouseenter', () => btnDiv.style.color = 'orange');
 		btnDiv.addEventListener('mouseleave', () => btnDiv.style.color = 'gray');
@@ -697,11 +470,11 @@ export function prependPinnedContestsDashboardCard() {
 		style.id = 'szkopul-utils-pinned-contests-style';
 		style.classList.add('card-body', 'dashboard-card-body');
 		style.textContent = `
-			[data-szkopul-pinned-contests="1"] { margin-bottom: 12px; padding-bottom: 8px; }
+			[data-szkopul-pinned-contests="1"] { margin-bottom: 12px; overflow: hidden; }
 			[data-szkopul-pinned-contests="1"] .dashboard-card-body { padding-top: 10px; }
 			[data-szkopul-pinned-contests="1"] ul { margin: 0; padding-left: 18px; }
 			[data-szkopul-pinned-contests="1"] li { margin-bottom: 4px; }
-			[data-szkopul-pinned-contests="1"] .pinned-empty { opacity: 0.75; margin: 0; }
+			[data-szkopul-pinned-contests="1"] .pinned-empty { opacity: 0.75; margin: 0; padding: 8px 12px; }
 		`;
 		document.head.appendChild(style);
 	}
@@ -725,26 +498,26 @@ export function prependPinnedContestsDashboardCard() {
 	}
 }
 
-export function appendHomeDashboardSummary() {
+export async function appendHomeDashboardSummary() {
 	if (document.getElementById('szkopul-utils-dashboard-summary')) return;
 
-	const submissionsTable = document.querySelector<HTMLTableElement>('table.submission');
-	const submissionsPanel = submissionsTable?.closest<HTMLElement>('.dashboard-panel');
-	if (!submissionsPanel) return;
+	const virtualOptions = await getVirtualOptions();
+	const virtualHidesScores = virtualOptions.isRunning && virtualOptions.hideScores && virtualOptions.startTime + virtualOptions.duration > Date.now();
+	const scoresHidden = (await getOptions()).hideScores || virtualHidesScores;
 
-	const solvedByDay = new Map<string, number>();
-	const uniqueSolvedTasks = new Set<string>();
+	const desktopLayout = window.matchMedia('(min-width: 992px)');
+	const findSubmissionsPanel = () => {
+		const tables = Array.from(document.querySelectorAll<HTMLTableElement>('.dashboard-panel table.submission'));
+		const table = tables.find((item) => !item.closest('.d-lg-none') === desktopLayout.matches) ?? tables[0];
+		return table?.closest<HTMLElement>('.dashboard-panel');
+	};
+	const submissionsPanel = findSubmissionsPanel();
+	if (!submissionsPanel) return;
 
 	const today = new Date();
 	today.setHours(0, 0, 0, 0);
 	const monthAgo = new Date(today);
 	monthAgo.setDate(monthAgo.getDate() - 29);
-
-	let solvedLastMonth = 0;
-	let solvedToday = 0;
-	let bestDay = 0;
-	const emittedSolveKeys = new Set<string>();
-	let solvedSiteTotal = 0;
 
 	const openTask = (id: string) => {
 		const trimmed = id.trim();
@@ -765,7 +538,7 @@ export function appendHomeDashboardSummary() {
 		const style = document.createElement('style');
 		style.id = 'szkopul-utils-dashboard-summary-style';
 		style.textContent = `
-			#szkopul-utils-dashboard-summary { margin-top: 12px; border-top: 1px solid rgba(127, 127, 127, 0.35); }
+			#szkopul-utils-dashboard-summary { margin-top: 12px; }
 			#szkopul-utils-dashboard-summary .dashboard-card-body { display: flex; flex-direction: column; gap: 12px; }
 			#szkopul-utils-dashboard-summary .stats-grid { padding: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
 			#szkopul-utils-dashboard-summary .stats-grid-horizontal { display: grid; grid-template-columns: 1fr; gap: 8px 10px; }
@@ -777,20 +550,15 @@ export function appendHomeDashboardSummary() {
 			#szkopul-utils-dashboard-summary .summary-actions { margin-top: 2px; }
 			#szkopul-utils-dashboard-summary #szkopul-utils-random-task-todo { width: 100%; }
 			#szkopul-utils-dashboard-summary .mini-heatmap-wrap { overflow: hidden; padding-bottom: 4px; scrollbar-width: thin; }
-			#szkopul-utils-dashboard-summary .mini-heatmap { scale: 1.17; display: grid; width: max-content; grid-template-rows: repeat(7, 9px); grid-auto-flow: column; grid-auto-columns: 9px; gap: 2px; }
-			#szkopul-utils-dashboard-summary .mini-heatmap .cell { position: relative; top: 7px; left: 30px; width: 9px; height: 9px; border-radius: 2px; }
+			#szkopul-utils-dashboard-summary .mini-heatmap { display: grid; grid-template-rows: repeat(7, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; }
+			#szkopul-utils-dashboard-summary .mini-heatmap .cell { aspect-ratio: 1; border-radius: 2px; }
 			@media (max-width: 991px) {
 				#szkopul-utils-dashboard-summary .stats-grid-secondary { grid-template-columns: 1fr; }
-				#szkopul-utils-dashboard-summary .mini-heatmap { grid-template-rows: repeat(7, 10px); grid-auto-columns: 10px; gap: 3px; }
-				#szkopul-utils-dashboard-summary .mini-heatmap .cell { width: 10px; height: 10px; }
+				#szkopul-utils-dashboard-summary .mini-heatmap { gap: 3px; }
 			}
 		`;
 		document.head.appendChild(style);
 	}
-
-	let submittedLines = 0;
-	let submittedChars = 0;
-	let submittedMB = 0;
 
 	container.innerHTML = `
 		<div class="card-header dashboard-panel-head">
@@ -799,17 +567,17 @@ export function appendHomeDashboardSummary() {
 		<div class="card-body dashboard-card-body">
 			<div class="stats-grid stats-grid-secondary">
 				<div class="stats-grid-horizontal">
-					<div class="stat-item"><b id="szkopul-utils-stat-last-month">${ solvedLastMonth }</b>${ t('dashboard_stats_lastMonth') }</div>
-					<div class="stat-item"><b id="szkopul-utils-stat-total">${ uniqueSolvedTasks.size }</b>${ t('dashboard_stats_total') }</div>
+					<div class="stat-item"><b id="szkopul-utils-stat-last-month">0</b>${ t(scoresHidden ? 'dashboard_stats_lastMonthAttempted' : 'dashboard_stats_lastMonth') }</div>
+					<div class="stat-item"><b id="szkopul-utils-stat-total">0</b>${ t(scoresHidden ? 'dashboard_stats_totalAttempted' : 'dashboard_stats_total') }</div>
 					<div class="stat-item">
-						<b id="szkopul-utils-stat-lines">${ submittedLines }</b>
+						<b id="szkopul-utils-stat-lines">0</b>
 						${ t('dashboard_stats_lines') }
-						<span class="stat-extra"><span id="szkopul-utils-stat-chars">${ submittedChars }</span> ${t("dashboard_stats_chars")}, (<span id="szkopul-utils-stat-chars-mb">${ submittedMB }</span> MB)</span>
+						<span class="stat-extra"><span id="szkopul-utils-stat-chars">0</span> ${t("dashboard_stats_chars")}, (<span id="szkopul-utils-stat-chars-mb">0</span> MB)</span>
 					</div>
-					<div class="stat-item"><b id="szkopul-utils-stat-best">${ bestDay }</b>${ t('dashboard_stats_bestDay') }</div>
+					<div class="stat-item"><b id="szkopul-utils-stat-best">0</b>${ t('dashboard_stats_bestDay') }</div>
 				</div>
 				<div class="stats-grid-horizontal">
-					<div class="stat-item"><b id="szkopul-utils-stat-today">${ solvedToday }</b>${ t('dashboard_stats_today') }</div>
+					<div class="stat-item"><b id="szkopul-utils-stat-today">0</b>${ t(scoresHidden ? 'dashboard_stats_todayAttempted' : 'dashboard_stats_today') }</div>
 					<div class="mini-heatmap-wrap"><div style="width: 100%; height: 100%;" class="mini-heatmap" id="szkopul-utils-mini-heatmap"></div></div>
 					<button class="btn btn-sm btn-secondary" id="szkopul-utils-random-task-todo">${ t('dashboard_randomTaskTODO') }</button>
 				</div>
@@ -818,6 +586,7 @@ export function appendHomeDashboardSummary() {
 	`;
 
 	submissionsPanel.appendChild(container);
+	desktopLayout.addEventListener('change', () => findSubmissionsPanel()?.appendChild(container));
 
 	container.querySelector<HTMLButtonElement>('#szkopul-utils-random-task-todo')?.addEventListener('click', async () => {
 		const item = await getRandomTODOItem();
@@ -833,22 +602,18 @@ export function appendHomeDashboardSummary() {
 	if (!heatmap) return;
 	const heatCells = new Map<string, HTMLDivElement>();
 
-	const weeks = window.matchMedia('(max-width: 991px)').matches ? 14 : 31;
-	const totalCells = 7 * weeks;
+	const totalCells = 7 * 31;
 	const start = new Date(today);
 	start.setDate(start.getDate() - (totalCells - 1));
-	const oldestShownDate = new Date(start);
 
 	for (let i = 0; i < totalCells; i++) {
 		const date = new Date(start);
 		date.setDate(start.getDate() + i);
 		const key = toDateKey(date);
-		const value = solvedByDay.get(key) ?? 0;
-
 		const cell = document.createElement('div');
 		cell.className = 'cell';
-		cell.style.background = getHeatColor(value);
-		cell.title = `${ key }: ${ value }`;
+		cell.style.background = getHeatColor(0);
+		cell.title = `${ key }: 0`;
 		heatCells.set(key, cell);
 		heatmap.appendChild(cell);
 	}
@@ -862,62 +627,39 @@ export function appendHomeDashboardSummary() {
 	const mbValue = container.querySelector<HTMLElement>('#szkopul-utils-stat-chars-mb');
 	const bestValue = container.querySelector<HTMLElement>('#szkopul-utils-stat-best');
 
-	const updateStats = () => {
-		if (lastMonthValue) lastMonthValue.textContent = String(solvedLastMonth);
-		if (todayValue) todayValue.textContent = String(solvedToday);
-		if (totalValue) totalValue.textContent = String(solvedSiteTotal || uniqueSolvedTasks.size);
-		if (linesValue) linesValue.textContent = String(submittedLines);
-		if (charsValue) charsValue.textContent = String(submittedChars);
-		submittedMB = Number((submittedChars / (1024 * 1024)).toFixed(2));
-		if (mbValue) mbValue.textContent = submittedMB.toFixed(2);
-		if (bestValue) bestValue.textContent = String(bestDay);
-	};
-
-	const applySolvedEntry = (problemId: string, date: Date) => {
-		const key = toDateKey(date);
-		if (problemId) {
-			const dedupeKey = `${ problemId }|${ key }`;
-			if (emittedSolveKeys.has(dedupeKey)) return;
-			emittedSolveKeys.add(dedupeKey);
+	const showSubmissions = (submissions: submissionsById) => {
+		const firstDays = new Map<string, string>();
+		for (const {task, day, solved} of Object.values(submissions)) {
+			if (!solved && !scoresHidden) continue;
+			const firstDay = firstDays.get(task);
+			if (!firstDay || day < firstDay) firstDays.set(task, day);
 		}
 
-		solvedByDay.set(key, (solvedByDay.get(key) ?? 0) + 1);
-		if (problemId) {
-			uniqueSolvedTasks.add(problemId);
-		}
+		const days = Array.from(firstDays.values());
+		const countByDay = new Map<string, number>();
+		for (const day of days) countByDay.set(day, (countByDay.get(day) ?? 0) + 1);
 
-		if (date >= monthAgo) solvedLastMonth += 1;
-		solvedToday = solvedByDay.get(toDateKey(today)) ?? 0;
-		bestDay = Math.max(0, ...Array.from(solvedByDay.values()));
-
-		const cell = heatCells.get(key);
-		if (cell) {
-			const value = solvedByDay.get(key) ?? 0;
+		heatCells.forEach((cell, key) => {
+			const value = countByDay.get(key) ?? 0;
 			cell.style.background = getHeatColor(value);
 			cell.title = `${ key }: ${ value }`;
-		}
+		});
 
-		updateStats();
+		if (lastMonthValue) lastMonthValue.textContent = String(days.filter((day) => day >= toDateKey(monthAgo)).length);
+		if (todayValue) todayValue.textContent = String(countByDay.get(toDateKey(today)) ?? 0);
+		if (totalValue) totalValue.textContent = String(days.length);
+		if (bestValue) bestValue.textContent = String(Math.max(0, ...countByDay.values()));
 	};
 
-	onTaskSolved((problemId, date) => {
-		applySolvedEntry(problemId, date);
+	void syncSubmissionHistory(showSubmissions).catch((error) => {
+		if (DEBUG) console.error('Szkopuł Utils: failed to read the submissions', error);
 	});
 
-	void (async () => {
-		const historicalEntries = await getSolvedDashboardEntries();
-		for (const entry of historicalEntries) {
-			if (entry.date < oldestShownDate && entry.date < monthAgo) continue;
-			applySolvedEntry(entry.problemId, entry.date);
-		}
-
-		const storedStats = await getDashboardStoredStats();
-		submittedLines = storedStats.submittedLinesTotal;
-		submittedChars = storedStats.submittedCharsTotal;
-		submittedMB = Number((submittedChars / (1024 * 1024)).toFixed(2));
-		solvedSiteTotal = storedStats.solvedSiteTotal;
-		updateStats();
-	})();
+	void getDashboardStoredStats().then(({submittedLinesTotal, submittedCharsTotal}) => {
+		if (linesValue) linesValue.textContent = String(submittedLinesTotal);
+		if (charsValue) charsValue.textContent = String(submittedCharsTotal);
+		if (mbValue) mbValue.textContent = (submittedCharsTotal / (1024 * 1024)).toFixed(2);
+	});
 
 	// where did the skibidi thing go????????????????
 }
@@ -1249,17 +991,15 @@ export function prependHomeProblemSearch() {
 	column.id = 'szkopul-utils-home-search';
 	column.className = 'col-12';
 	column.innerHTML = `
-		<form autocomplete="off">
+		<form class="form-wide" autocomplete="off">
 			<div class="input-group">
 				<input type="search" class="form-control" name="q" autocomplete="off"
 					placeholder="${ t('home_search_placeholder') }" aria-label="${ t('home_search_submit') }">
-				<span class="input-group-btn input-group-append">
-					<button class="btn btn-outline-secondary" type="submit" title="${ t('home_search_submit') }">
-						<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
-							<path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
-						</svg>
-					</button>
-				</span>
+				<button class="btn btn-outline-secondary" type="submit" title="${ t('home_search_submit') }">
+					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
+						<path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+					</svg>
+				</button>
 			</div>
 			<div class="home-search-hints" hidden></div>
 		</form>
@@ -1273,7 +1013,12 @@ export function prependHomeProblemSearch() {
 	if (panelRow) {
 		const headingColumn = panelRow.querySelector<HTMLElement>(':scope > * > h1, :scope > * > h2')?.parentElement;
 		if (headingColumn) headingColumn.insertAdjacentElement('afterend', column);
-		else panelRow.prepend(column);
+		else {
+			const row = document.createElement('div');
+			row.className = 'row';
+			row.appendChild(column);
+			panelRow.before(row);
+		}
 	} else {
 		const row = document.createElement('div');
 		row.className = 'row content-row';

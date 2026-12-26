@@ -47,9 +47,9 @@ const onLoad = () => {
 getOptions().then((ans) => {
 	optionsObject = ans;
 	onStart();
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onLoad, {once: true});
+	else onLoad();
 });
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onLoad, {once: true});
-else onLoad();
 
 function urlSpecificFixes() {
 	if (window.location.hostname !== 'szkopul.edu.pl') return;

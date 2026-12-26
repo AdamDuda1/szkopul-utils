@@ -1,7 +1,6 @@
 import { html, render } from 'lit';
 import { t } from './globals';
 import { programmingLanguage } from './options';
-import { emitTaskSolved } from './ui-elements';
 import browser from 'webextension-polyfill';
 
 export function mandatoryFixesOnStart() {
@@ -106,6 +105,12 @@ export function mandatoryCSSFixes() {
 		.card-body.dashboard-card-body table.table.break-all-words { margin: 0; }
 		
 		.card-header.dashboard-panel-head { border-radius: 10px 10px 0 0; }
+
+		.dashboard-panel { --bs-card-cap-padding-y: 0.5rem; --bs-card-cap-padding-x: 1rem; --bs-card-cap-bg: #f5f5f5; }
+		.dashboard-card-body { background: var(--bs-body-bg); }
+		.dashboard-card-body .table { margin-bottom: 0; }
+		.dashboard-card-body .table tbody tr:last-child > * { border-bottom-width: 0; }
+		.dashboard-card-body .dashboard-card-footer { padding: 0.6rem 0; }
 
 		foo ter.footer.container-fluid { position: relative; top: 70px; }
     `;
@@ -352,62 +357,30 @@ export function attachSubmitFormFixesAndListeners() {
 		window.setTimeout(updateCounter, 500);
 	}
 
-	let solvedEmitted = false;
+	const countCode = (code: string) => ({chars: code.length, lines: code.length === 0 ? 0 : code.split(/\r\n|\r|\n/).length});
+	let fileStats = countCode('');
 	let statsPersisted = false;
-	let submitIntent = false;
-	const getCodeStats = () => {
-		const code = getCodeValue();
-		const chars = code.length;
-		const lines = chars === 0 ? 0 : code.split(/\r\n|\r|\n/).length;
-		return {chars, lines};
-	};
-	const persistSubmissionStatsOnce = () => {
-		if (statsPersisted) return;
-		statsPersisted = true;
 
-		const {chars, lines} = getCodeStats();
-		if (chars <= 0 && lines <= 0) return;
-
-		void browser.storage.local.get([ 'submittedCharsTotal', 'submittedLinesTotal' ]).then((data) => {
-			const currentChars = typeof data.submittedCharsTotal === 'number' && Number.isFinite(data.submittedCharsTotal) && data.submittedCharsTotal >= 0 ? data.submittedCharsTotal : 0;
-			const currentLines = typeof data.submittedLinesTotal === 'number' && Number.isFinite(data.submittedLinesTotal) && data.submittedLinesTotal >= 0 ? data.submittedLinesTotal : 0;
-			return browser.storage.local.set({
-				submittedCharsTotal: currentChars + chars,
-				submittedLinesTotal: currentLines + lines,
-			});
-		}).catch(() => {
-			statsPersisted = false;
-		});
-	};
-
-	const emitSolvedOnce = () => {
-		if (solvedEmitted) return;
-		solvedEmitted = true;
-		persistSubmissionStatsOnce();
-		emitTaskSolved(window.location.href, 0);
-	};
+	document.addEventListener('change', async (event) => {
+		const input = event.target;
+		if (!(input instanceof HTMLInputElement) || input.name !== 'file') return;
+		fileStats = countCode(await input.files?.[0]?.text() ?? '');
+	});
 
 	document.addEventListener('submit', (event) => {
-		const form = event.target instanceof HTMLFormElement ? event.target : null;
-		if (!form || (!form.action.includes('/submit') && !window.location.pathname.includes('/submit'))) return;
-		submitIntent = true;
-		emitSolvedOnce();
-	}, true);
+		const form = event.target as HTMLFormElement;
+		if (statsPersisted || !form.querySelector('[name="problem_instance_id"]')) return;
+		statsPersisted = true;
 
-	document.addEventListener('click', (event) => {
-		const target = event.target as Element | null;
-		const submitControl = target?.closest('button[type="submit"], input[type="submit"]') as HTMLButtonElement | HTMLInputElement | null;
-		if (!submitControl) return;
-		const form = submitControl.form ?? submitControl.closest('form');
-		if (!(form instanceof HTMLFormElement)) return;
-		if (!form.action.includes('/submit') && !window.location.pathname.includes('/submit')) return;
-		submitIntent = true;
-		emitSolvedOnce();
-	}, true);
+		const hasFile = !!form.querySelector<HTMLInputElement>('input[name="file"]')?.value;
+		const {chars, lines} = hasFile ? fileStats : countCode(getCodeValue());
+		if (chars === 0) return;
 
-	window.addEventListener('beforeunload', () => {
-		if (submitIntent) emitSolvedOnce();
-	}, {capture: true});
+		void browser.storage.local.get([ 'submittedCharsTotal', 'submittedLinesTotal' ]).then((data) => browser.storage.local.set({
+			submittedCharsTotal: (Number(data.submittedCharsTotal) || 0) + chars,
+			submittedLinesTotal: (Number(data.submittedLinesTotal) || 0) + lines,
+		}));
+	}, true);
 }
 
 export function openLinksInNewTab() {

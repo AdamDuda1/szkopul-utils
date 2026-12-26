@@ -46,8 +46,6 @@ I originally wanted to make the 'frontend' part of this extension in Angular, bu
 
 ## TODO:
 
-- utils row is added to the settings tab in problemset problem view (add to contests table) (and should not)
-
 - link  to search task in problemset 
 
 - preferred language is on home page... ??????????????????????????? what did I mean =
@@ -56,3 +54,7 @@ I originally wanted to make the 'frontend' part of this extension in Angular, bu
 - **build the menu html on click so it loads faster and is up to date**
 - Add the same menu in the problem set to the top of the problem page???
 - **Add comments under tasks ?**
+- Submit form on the same page as the task statement in the problemset (fetch only the form, no iframe)
+
+
+<img width="499" alt="image" src="https://github.com/user-attachments/assets/df0fb644-abd7-441a-a00e-62b92e6f298e" />
