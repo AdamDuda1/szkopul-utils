@@ -80,6 +80,12 @@ function loadOptions() {
 			saveOptions(optionsObject!).then(refreshAfterOptionChange);
 		});
 
+		(document.getElementById('submitFormOnStatementOption') as HTMLInputElement).checked = optionsObject.submitFormOnStatement;
+		(document.getElementById('submitFormOnStatementOption') as HTMLInputElement).addEventListener('change', () => {
+			optionsObject!.submitFormOnStatement = (document.getElementById('submitFormOnStatementOption') as HTMLInputElement).checked as boolean;
+			saveOptions(optionsObject!).then(refreshAfterOptionChange);
+		});
+
 	}
 
 	// OPTIONS => META-SETTINGS AND DATA
@@ -443,7 +449,7 @@ async function initVirtual() {
 		const durationMs = Math.max(0, (hours * 60 + minutes) * 60 * 1000);
 
 		if (durationMs <= 0) {
-			showPopupNotice(t('popup_virtual_setTimeFirst'));
+			document.getElementById('virtual-set-time-first')!.style.display = 'flex';
 			return;
 		}
 

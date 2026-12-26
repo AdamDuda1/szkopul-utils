@@ -15,6 +15,7 @@ export type optionsTemplate = {
 	inlineProblemStatements: boolean,
 	statementsOnSamePage: boolean,
 	showProblemSolveCounts: boolean,
+	submitFormOnStatement: boolean,
 }
 
 const DEFAULT_OPTIONS: optionsTemplate = {
@@ -26,6 +27,7 @@ const DEFAULT_OPTIONS: optionsTemplate = {
 	inlineProblemStatements: false,
 	statementsOnSamePage: false,
 	showProblemSolveCounts: true,
+	submitFormOnStatement: true,
 };
 
 export async function getOptions(): Promise<optionsTemplate> {

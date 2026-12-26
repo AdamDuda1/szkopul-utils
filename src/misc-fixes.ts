@@ -112,6 +112,8 @@ export function mandatoryCSSFixes() {
 		.dashboard-card-body .table tbody tr:last-child > * { border-bottom-width: 0; }
 		.dashboard-card-body .dashboard-card-footer { padding: 0.6rem 0; }
 
+		body { position: relative; min-height: 100vh; }
+
 		foo ter.footer.container-fluid { position: relative; top: 70px; }
     `;
 
@@ -293,7 +295,6 @@ export function inlineStatements() {
 }
 
 export function attachSubmitFormFixesAndListeners() {
-	if (!window.location.href.includes('submit')) return;
 	if ((window as unknown as { __szkopulSubmitTracked?: boolean }).__szkopulSubmitTracked) return;
 	(window as unknown as { __szkopulSubmitTracked?: boolean }).__szkopulSubmitTracked = true;
 

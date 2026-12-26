@@ -42,7 +42,7 @@ All PRs are welcome; leave your suggestions, feature requests and bug reports in
 
 ## Note
 
-I originally wanted to make the 'frontend' part of this extension in Angular, but it was a bit hard to start with it and mix it with the extension file structure. Because of that, I started with just standard TS and a template for the extension files from the internet, and Im using libraries that imitate parts of Angular (I mean, do something similar), like `lit` for inserting reactive HTML **duh, the TS files dont even have classes...** (<-- I might have to change that in the very near future). I may make a 2.0 version in the future with full Angular if there is a need for it (and if I have the time). Edit: Im not sure that Angular is a good idea here but I need to reorganize the files and functions...
+I originally wanted to make the 'frontend' part of this extension in Angular, but it was a bit hard to start with it and mix it with the extension file structure. Because of that, I started with just standard TS and a template for the extension files from the internet, and Im using libraries that imitate parts of Angular (I mean, do something similar), like `lit` for inserting reactive HTML **duh, the TS files dont even have classes...** (<-- I might have to change that in the very near future). I may make a 2.0 version in the future with full Angular if there is a need for it (and if I have the time). Edit: Im not sure that Angular is a good idea here but I need to reorganize the files and functions... Edit: nah im not gonna do that
 
 ## TODO:
 
@@ -54,7 +54,6 @@ I originally wanted to make the 'frontend' part of this extension in Angular, bu
 - **build the menu html on click so it loads faster and is up to date**
 - Add the same menu in the problem set to the top of the problem page???
 - **Add comments under tasks ?**
-- Submit form on the same page as the task statement in the problemset (fetch only the form, no iframe)
 
 
 <img width="499" alt="image" src="https://github.com/user-attachments/assets/df0fb644-abd7-441a-a00e-62b92e6f298e" />

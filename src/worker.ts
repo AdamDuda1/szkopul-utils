@@ -8,6 +8,7 @@ import { setLang } from './globals';
 import { getVirtualOptions, getVirtualTasks, saveVirtualOptions } from './virtual';
 import { getOptions, optionsTemplate } from './options';
 import { appendContestProblemSolveCounts } from './problem-stats';
+import { appendSubmitFormToStatement } from './submit-form';
 
 const manifestVersion = browser.runtime.getManifest().version;
 console.log(`Thank you for using Szkopuł Utils (v${manifestVersion}), Dzięki! :)`);
@@ -38,7 +39,8 @@ const onLoad = () => {
 
 	void urlSpecificFixes();
 
-	void attachSubmitFormFixesAndListeners();
+	if (window.location.href.includes('submit')) attachSubmitFormFixesAndListeners();
+	if (optionsObject.submitFormOnStatement) void appendSubmitFormToStatement(optionsObject.preferredLanguage);
 
 	if (optionsObject.statementsOnSamePage) void statementsOnSamePage();
 	if (optionsObject.inlineProblemStatements) void inlineStatements();

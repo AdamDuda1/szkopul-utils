@@ -154,6 +154,7 @@ render(
 
         <button type="button" style="margin: 10px;" class="btn btn-outline-success" id="btn-startVirtual"> ${ t('popup_virtual_start') }
         </button>
+        <span class="info" id="virtual-set-time-first" style="display: none;">${ t('popup_virtual_setTimeFirst') }</span>
 
 	`, document.getElementById('virtual')!
 );
@@ -291,6 +292,17 @@ render(
             </label>
             <div class="form-check form-switch m-0">
                 <input class="form-check-input" type="checkbox" id="showProblemSolveCountsOption">
+            </div>
+        </div>
+
+        <div class="form-check form-switch switch-full d-flex align-items-center justify-content-between"
+             style="min-height: auto;">
+            <label for="submitFormOnStatementOption" class="mb-0 form-check-label">
+                ${ t('popup_options_submitFormOnStatement') }
+                <span class="info">${ t('popup_options_submitFormOnStatementInfo') }</span>
+            </label>
+            <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" id="submitFormOnStatementOption">
             </div>
         </div>
 
