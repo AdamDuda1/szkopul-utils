@@ -113,6 +113,7 @@ export function mandatoryCSSFixes() {
 		.dashboard-card-body .dashboard-card-footer { padding: 0.6rem 0; }
 
 		body { position: relative; min-height: 100vh; }
+		article a { overflow-wrap: anywhere; }
 
 		foo ter.footer.container-fluid { position: relative; top: 70px; }
     `;

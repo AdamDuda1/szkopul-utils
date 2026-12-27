@@ -12,7 +12,7 @@ Szkopuł Utils is a browser extension that provides various QOL improvements and
 **Install from the extension store:**
 - <img height="18" alt="image" src="https://github.com/user-attachments/assets/ebb9c716-c5e0-4e2b-9568-9cd72ecb2be1" /> [Chrome Web Store](https://chromewebstore.google.com/detail/szkopu%C5%82-utils/obbgoakgbnjcfojfajlmndhlpnlafbfl)
 - <img height="20" alt="image" src="https://github.com/user-attachments/assets/13ac0475-98ac-494b-b9ac-14f3f0182c9f" /> [Firefox Add-ons](https://addons.mozilla.org/pl/firefox/addon/szkopul-utils/)
-- Load the latest .crx file from the [Releases](https://github.com/AdamDuda1/szkopul-utils/releases) in developer mode.
+- Download the latest .zip file from the [Releases](https://github.com/AdamDuda1/szkopul-utils/releases), unpack it and load it in developer mode.
 
 **Load locally:**
 - Run `npm install` and then `npm run release` - that compiles all the TS scripts and drops a ready zip in `dist/` (`npm run build` alone just compiles, if you'd rather zip the `src` folder yourself - manifest.json must be directly in the zip's root).
@@ -21,12 +21,13 @@ Szkopuł Utils is a browser extension that provides various QOL improvements and
 ## Full list of features:
 
 - A nice home page dashboard;
-- Virtual contests (create and participate in a local virtual contest with set tasks, score hiding and calculating options and time)
+- Virtual contests (create and participate in a local virtual contest with set tasks, score hiding, a time limit and a summary at the end);
 - Task TODO list;
 - Random task pickers in the task archive (from contests, rounds, categories) and from TODO;
 - Inline task statements view and on-the-same-page statement view;
 - Solve counts in a contest's problems tab (how many people in the ranking got a full score / have any result), read from the contest ranking and cached for a day;
-- Preferred language and auto-submit
+- Submit form right below the task statement in the problemset;
+- Preferred language, set automatically when submitting;
 - Score hiding (shows only initial testing reports);
 - Notes for tasks (saved in browser's storage);
 - Actually searches when you press enter in the search bar;
