@@ -1,5 +1,7 @@
 import browser from 'webextension-polyfill';
 import { contest } from './globals';
+import { themeName } from './themes';
+import { backgroundName } from './backgrounds';
 
 export type programmingLanguage = '' | 'C' | 'C++' | 'Pascal' | 'Python' | 'Rust';
 
@@ -16,6 +18,8 @@ export type optionsTemplate = {
 	statementsOnSamePage: boolean,
 	showProblemSolveCounts: boolean,
 	submitFormOnStatement: boolean,
+	theme: themeName,
+	background: backgroundName,
 }
 
 const DEFAULT_OPTIONS: optionsTemplate = {
@@ -28,6 +32,8 @@ const DEFAULT_OPTIONS: optionsTemplate = {
 	statementsOnSamePage: false,
 	showProblemSolveCounts: true,
 	submitFormOnStatement: true,
+	theme: '',
+	background: '',
 };
 
 export async function getOptions(): Promise<optionsTemplate> {

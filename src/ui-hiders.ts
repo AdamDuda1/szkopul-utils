@@ -2,6 +2,7 @@ import { t } from './globals';
 
 function attachCSS(css: string) {
 	const styleElement: HTMLStyleElement = document.createElement('style');
+	styleElement.className = 'stylus'; // Dark Reader skips stylesheets with this class
 	styleElement.textContent = css;
 
 	document.documentElement.appendChild(styleElement);
@@ -10,9 +11,9 @@ function attachCSS(css: string) {
 export function hideScores() {
 	console.log('HIDE!!!');
 
-	const bg = localStorage.getItem('dark-mode') === 'enabled' ? '#181a1b' : 'white';
-	const fg = localStorage.getItem('dark-mode') === 'enabled' ? '#d1cdc7' : 'black';
-	const ok = localStorage.getItem('dark-mode') === 'enabled' ? '#245214' : '#bbeebb';
+	const bg = 'var(--darkreader-background-ffffff, white)';
+	const fg = 'var(--darkreader-text-212529, black)';
+	const ok = 'var(--darkreader-background-bbeebb, #bbeebb)';
 
 	const css: string = `
         .result__margin {

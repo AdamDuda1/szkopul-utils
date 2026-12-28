@@ -15,6 +15,12 @@
   },
   "host_permissions": ["*://szkopul.edu.pl/*"],
   "permissions": ["storage", "tabs"],
+  "web_accessible_resources": [
+    {
+      "resources": ["backgrounds/*.jpg"],
+      "matches": ["*://szkopul.edu.pl/*"]
+    }
+  ],
   "content_scripts": [
     {
       "matches": ["*://szkopul.edu.pl/*"],

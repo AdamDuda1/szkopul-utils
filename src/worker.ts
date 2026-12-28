@@ -10,16 +10,25 @@ import { getOptions, optionsTemplate } from './options';
 import { appendContestProblemSolveCounts } from './problem-stats';
 import { appendSubmitFormToStatement } from './submit-form';
 import { showVirtualContestSummary } from './virtual-summary';
+import { applySavedTheme, applyTheme } from './themes';
+import { applyBackground } from './backgrounds';
 
 const manifestVersion = browser.runtime.getManifest().version;
 console.log(`Thank you for using Szkopuł Utils (v${manifestVersion}), Dzięki! :)`);
 
 let optionsObject: optionsTemplate;
 
+const isCustomPage = window.location.pathname.startsWith('/wrapped');
+if (!isCustomPage) applySavedTheme();
+
 const onStart = () => {
 	setLang(optionsObject.lang);
 
 	mandatoryFixesOnStart();
+	if (!isCustomPage) {
+		applyTheme(optionsObject.theme);
+		void applyBackground(optionsObject.background);
+	}
 
 	void applyVirtualContestPageOptions();
 	if (optionsObject.hideScores) void hideScores();
