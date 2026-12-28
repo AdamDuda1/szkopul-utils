@@ -50,7 +50,7 @@ I originally wanted to make the 'frontend' part of this extension in Angular, bu
 
 Some of this extension is written with the help of AI tools:
 
-- **Heavy AI usage:** themes and backgrounds (`themes.ts`, `backgrounds.ts`), the submit form below the statement (`submit-form.ts`), the virtual contest summary (`virtual-summary.ts`), counting activity from submissions (`submission-history.ts`);
+- **Heavy AI usage:** themes and backgrounds (`themes.ts`, `backgrounds.ts`), the submit form below the statement (`submit-form.ts`), the virtual contest summary (`virtual-summary.ts`), counting activity from submissions (`submission-history.ts`) as well as displaying the heatmap;
 - **Organic code:** everything else - the core of the extension from before 2.0 (popup, virtual contests, TODO, notes, options, score hiding, home page dashboard).
 
 The background photos are real photos - sources in `backgrounds.ts`.
@@ -68,3 +68,9 @@ The background photos are real photos - sources in `backgrounds.ts`.
 
 
 <img width="499" alt="image" src="https://github.com/user-attachments/assets/df0fb644-abd7-441a-a00e-62b92e6f298e" />
+
+
+
+## License
+
+[MIT](LICENSE) - you can use this code, just keep the copyright notice.
