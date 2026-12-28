@@ -46,6 +46,15 @@ All PRs are welcome; leave your suggestions, feature requests and bug reports in
 
 I originally wanted to make the 'frontend' part of this extension in Angular, but it was a bit hard to start with it and mix it with the extension file structure. Because of that, I started with just standard TS and a template for the extension files from the internet, and Im using libraries that imitate parts of Angular (I mean, do something similar), like `lit` for inserting reactive HTML **duh, the TS files dont even have classes...** (<-- I might have to change that in the very near future). I may make a 2.0 version in the future with full Angular if there is a need for it (and if I have the time). Edit: Im not sure that Angular is a good idea here but I need to reorganize the files and functions... Edit: nah im not gonna do that
 
+## AI usage
+
+Some of this extension is written with the help of AI tools:
+
+- **Heavy AI usage:** themes and backgrounds (`themes.ts`, `backgrounds.ts`), the submit form below the statement (`submit-form.ts`), the virtual contest summary (`virtual-summary.ts`), counting activity from submissions (`submission-history.ts`);
+- **Organic code:** everything else - the core of the extension from before 2.0 (popup, virtual contests, TODO, notes, options, score hiding, home page dashboard).
+
+The background photos are real photos - sources in `backgrounds.ts`.
+
 ## TODO:
 
 - link  to search task in problemset 
