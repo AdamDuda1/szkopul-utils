@@ -107,8 +107,8 @@ export function problemSetMenuSeeNote(id: string, name: string) {
 	        	display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.14);"
              id="szkopul-utils-notes-overlay" @click=${ closeOverlay }>
             <div id="szkopul-utils-note-content" @click=${ (event: Event) => event.stopPropagation() }
-                 style="background: ${ (localStorage.getItem('dark-mode') === 'enabled' ? '#181a1b' : 'white') } !important; padding: 15px; border-radius: 14px;
-	        box-shadow: 0 0 18px 3px ${ (localStorage.getItem('dark-mode') === 'enabled' ? '#181a1b' : 'white') }; width: 70%; min-height 300px"></div>
+                 style="background: var(--darkreader-background-ffffff, white) !important; padding: 15px; border-radius: 14px;
+	        box-shadow: 0 0 18px 3px var(--darkreader-background-ffffff, white); width: 70%; min-height 300px"></div>
         </div>
 	`, host);
 

@@ -4,6 +4,8 @@ import { addToTODOAction, getTODO, removeTODOItem, reorderTODO, type TodoItem } 
 import browser from 'webextension-polyfill';
 import { finishVirtualContest, getVirtualOptions, getVirtualTasks, removeVirtualTask, saveVirtualOptions } from '../virtual';
 import { getOptions, optionsTemplate, programmingLanguage, saveOptions } from '../options';
+import { themeName } from '../themes';
+import { backgroundName, saveOwnImage } from '../backgrounds';
 
 
 let optionsObject: optionsTemplate;
@@ -86,6 +88,43 @@ function loadOptions() {
 			saveOptions(optionsObject!).then(refreshAfterOptionChange);
 		});
 
+	}
+
+	// OPTIONS => LOOK
+	{
+		const themeSelect = document.getElementById('theme') as HTMLSelectElement;
+		themeSelect.value = optionsObject.theme;
+		themeSelect.addEventListener('change', () => {
+			optionsObject!.theme = themeSelect.value as themeName;
+			saveOptions(optionsObject!).then(refreshAfterOptionChange);
+		});
+
+		const backgroundSelect = document.getElementById('background') as HTMLSelectElement;
+		const uploadButton = document.getElementById('btn-uploadBackground')!;
+		const fileInput = document.getElementById('input-backgroundFile') as HTMLInputElement;
+		const showUploadButton = () => uploadButton.style.display = backgroundSelect.value === 'own' ? 'block' : 'none';
+
+		backgroundSelect.value = optionsObject.background;
+		showUploadButton();
+		backgroundSelect.addEventListener('change', () => {
+			optionsObject!.background = backgroundSelect.value as backgroundName;
+			showUploadButton();
+			saveOptions(optionsObject!).then(refreshAfterOptionChange);
+		});
+
+		uploadButton.addEventListener('click', () => {
+			// Firefox closes the popup when a file picker opens
+			if (navigator.userAgent.includes('Firefox') && window.location.hash !== '#options') {
+				void browser.tabs.create({url: browser.runtime.getURL('popup/index.html#options')}).then(() => window.close());
+				return;
+			}
+			fileInput.click();
+		});
+		fileInput.addEventListener('change', () => {
+			const file = fileInput.files?.[0];
+			if (!file) return;
+			saveOwnImage(file).then(refreshAfterOptionChange).catch(() => showPopupNotice(t('popup_options_background_error')));
+		});
 	}
 
 	// OPTIONS => META-SETTINGS AND DATA

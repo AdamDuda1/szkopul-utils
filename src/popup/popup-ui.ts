@@ -309,6 +309,41 @@ render(
         </div>
 
         <span class="categ">
+			${ t('popup_options_c_look') }
+		</span>
+
+        <div style="display: flex; justify-content: space-between; width: 82%; margin-top: 7px; min-height: auto; align-items: center;">
+            <label for="theme">${ t('popup_options_theme') }</label>
+            <select style="height: 25px; font-size: 17px; padding: 2px; width: auto;"
+                    class="form-control" name="theme" id="theme">
+                <option value="">${ t('popup_options_none') }</option>
+                <option value="dracula">dracula</option>
+                <option value="nord">nord</option>
+                <option value="gruvbox">gruvbox</option>
+                <option value="everforest">everforest</option>
+                <option value="monokai">monokai</option>
+            </select>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; width: 82%; margin-top: 7px; min-height: auto; align-items: center;">
+            <label for="background">${ t('popup_options_background') }</label>
+            <select style="height: 25px; font-size: 17px; padding: 2px; width: auto;"
+                    class="form-control" name="background" id="background">
+                <option value="">${ t('popup_options_none') }</option>
+                <option value="mountains">${ t('popup_options_background_mountains') }</option>
+                <option value="forest">${ t('popup_options_background_forest') }</option>
+                <option value="city">${ t('popup_options_background_city') }</option>
+                <option value="aurora">${ t('popup_options_background_aurora') }</option>
+                <option value="own">${ t('popup_options_background_own') }</option>
+            </select>
+        </div>
+
+        <button id="btn-uploadBackground" type="button" class="btn btn-secondary b" style="margin-top: 7px; display: none;">
+            ${ t('popup_options_background_upload') }
+        </button>
+        <input id="input-backgroundFile" type="file" accept="image/*" style="display: none;"/>
+
+        <span class="categ">
 		${ t('popup_options_c_meta') }
 	</span>
 
@@ -366,4 +401,6 @@ render(
 	document.getElementById('btn-backHome-virtual')?.addEventListener('click', backHome);
 	document.getElementById('btn-backHomeTODO')?.addEventListener('click', backHome);
 	document.getElementById('btn-backHome-options')?.addEventListener('click', backHome);
+
+	if (window.location.hash === '#options') showOptions();
 }

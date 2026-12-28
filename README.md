@@ -22,6 +22,7 @@ Szkopuł Utils is a browser extension that provides various QOL improvements and
 
 - A nice home page dashboard;
 - Virtual contests (create and participate in a local virtual contest with set tasks, score hiding, a time limit and a summary at the end);
+- Themes (Dracula, Nord, Gruvbox, Everforest, Monokai) and a page background: ready photos or your own image;
 - Task TODO list;
 - Random task pickers in the task archive (from contests, rounds, categories) and from TODO;
 - Inline task statements view and on-the-same-page statement view;

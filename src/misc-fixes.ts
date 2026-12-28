@@ -64,8 +64,9 @@ function addRandomHttpErrorGif() {
 	}
 }
 
-function attachCSS(css: string) {
+function attachCSS(css: string, className = '') {
 	const styleElement: HTMLStyleElement = document.createElement('style');
+	styleElement.className = className;
 	styleElement.textContent = css;	document.documentElement.appendChild(styleElement);
 }
 
@@ -96,10 +97,11 @@ export function fixContactButton() {
 		    font-size: 12px;
 		    display: flex;
 		    align-items: center;
+		    color: black !important;
         }
     `;
 
-	attachCSS(css);
+	attachCSS(css, 'stylus'); // Dark Reader skips stylesheets with this class
 }
 
 export function mandatoryCSSFixes() {
