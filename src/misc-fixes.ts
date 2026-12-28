@@ -126,6 +126,10 @@ export function mandatoryCSSFixes() {
 		body { position: relative; min-height: 100vh; }
 		article a { overflow-wrap: anywhere; }
 
+		@media (min-width: 992px) {
+			#menu-accordion { position: sticky; top: 67px; max-height: calc(100vh - 70px); overflow-y: auto; }
+		}
+
 		foo ter.footer.container-fluid { position: relative; top: 70px; }
     `;
 
