@@ -1,5 +1,5 @@
 import { html, render } from 'lit';
-import { t } from '../globals.js';
+import { STATUS_PAGE_URL, t } from '../globals.js';
 import { afterRender, init } from './popup';
 
 const browserFunctions = true; // Set this to false to test UI locally
@@ -77,6 +77,8 @@ render(
             ${ t('popup_home_options') }
             <img src="../icons/ic-arrow-right.svg" alt="">
         </button>
+
+        <a href="${ STATUS_PAGE_URL }" target="_blank" rel="noopener noreferrer" style="font-size: 13px;">${ t('popup_home_status') }</a>
 
 	`, document.getElementById('home')!
 );

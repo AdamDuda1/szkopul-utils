@@ -1,4 +1,5 @@
 export const DEBUG = false;
+export const STATUS_PAGE_URL = 'https://67.67.pl.eu.org/';
 
 export type task = {
 	id: string,
@@ -23,6 +24,7 @@ export const translations = {
 		popup_home_virtual: 'Konkurs wirtualny',
 		popup_home_todo: 'Zadania do zrobienia',
 		popup_home_options: 'Opcje',
+		popup_home_status: 'Czy Szkopuł działa?',
 		popup_home_refreshPls: 'Zapisano, odśwież stronę, aby zmiany zostały zastosowane',
 
 		popup_home_hideScores: 'Ukryj wyniki',
@@ -104,6 +106,7 @@ export const translations = {
 		notes_cleared: 'Wyczyszczono!',
 
 		misc_feedback_button: 'Feedback do Utilsów',
+		misc_error_status: 'Sprawdź, czy to tylko u Ciebie',
 		misc_inline_open_new_tab: 'Otwórz w nowej karcie',
 		misc_inline_submit: 'Wyślij',
 		misc_inline_close: 'Zamknij',
@@ -162,6 +165,7 @@ export const translations = {
 		popup_home_virtual: 'Virtual contest',
 		popup_home_todo: 'To-do tasks',
 		popup_home_options: 'Options',
+		popup_home_status: 'Is Szkopuł up?',
 		popup_home_refreshPls: 'Saved, please refresh the page to apply changes',
 
 		popup_home_hideScores: 'Hide scores',
@@ -243,6 +247,7 @@ export const translations = {
 		notes_cleared: 'Cleared!',
 
 		misc_feedback_button: 'Utils feedback',
+		misc_error_status: 'Check if it\'s just you',
 		misc_inline_open_new_tab: 'Open in new tab',
 		misc_inline_submit: 'Submit',
 		misc_inline_close: 'Close',

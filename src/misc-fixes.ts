@@ -1,5 +1,5 @@
 import { html, render } from 'lit';
-import { t } from './globals';
+import { STATUS_PAGE_URL, t } from './globals';
 import { programmingLanguage } from './options';
 import browser from 'webextension-polyfill';
 
@@ -35,11 +35,20 @@ function addRandomHttpErrorGif() {
 		const gifUrl = gifUrls[Math.floor(Math.random() * gifUrls.length)];
 		const wrapper = document.createElement('div');
 		wrapper.id = 'szkopul-utils-http-error-gif';
-		wrapper.style.cssText = 'display:flex;justify-content:center;margin-top:12px;';
+		wrapper.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:12px;';
 
 		const img = document.createElement('img');
 		img.src = gifUrl;
 		img.style.cssText = 'width:min(420px,90vw);max-width:100%;';
+
+		if (message.parentElement?.querySelector('h1')?.textContent?.trim() === '500') {
+			const statusLink = document.createElement('a');
+			statusLink.href = STATUS_PAGE_URL;
+			statusLink.target = '_blank';
+			statusLink.rel = 'noopener noreferrer';
+			statusLink.textContent = t('misc_error_status');
+			wrapper.appendChild(statusLink);
+		}
 		wrapper.appendChild(img);
 
 		message.insertAdjacentElement('afterend', wrapper);
