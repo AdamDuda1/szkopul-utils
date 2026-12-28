@@ -67,6 +67,24 @@ function buildMenu(id: string, revealScoreButton: boolean) {
 	`;
 }
 
+function isProblemSetList() {
+	return window.location.href.includes('/problemset') && !window.location.pathname.includes('/problemset/problem/');
+}
+
+// keeps the table from jumping when the real column is added
+export function reserveProblemSetMenuColumn() {
+	if (!isProblemSetList()) return;
+
+	const style = document.createElement('style');
+	style.id = 'szkopul-utils-reserved-column';
+	style.textContent = `
+		.table.button-flat tr::after { content: ''; display: table-cell; height: 43.8px; }
+		.table.button-flat thead tr::after { content: 'Utils'; height: auto; padding: .5rem; font-weight: bold; }
+		.table.button-flat thead tr { border-bottom: 2px solid #dee2e6; }
+	`;
+	document.documentElement.appendChild(style);
+}
+
 export async function appendProblemSetMenu(addToTODOAction: (id: string, name: string, btn: HTMLAnchorElement) => void | Promise<void>) {
 	optionsObject = await getOptions();
 	virtualTasks = await getVirtualTasks();
@@ -77,7 +95,8 @@ export async function appendProblemSetMenu(addToTODOAction: (id: string, name: s
 	// render(menuHTML(), ( as HTMLDivElement)!);
 	// document.querySelector('.problem-title.text-center.content-row > h1')?.insertAdjacentHTML('afterend', menuHTML());
 
-	if (!window.location.href.includes('/problemset') || window.location.pathname.includes('/problemset/problem/')) return;
+	if (!isProblemSetList()) return;
+	document.getElementById('szkopul-utils-reserved-column')?.remove();
 	let validRows = false;
 
 	const rows = document.querySelectorAll('tr');

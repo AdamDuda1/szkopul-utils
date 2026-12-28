@@ -1,7 +1,7 @@
 import { attachSubmitFormFixesAndListeners, inlineStatements, languageSelectorFix, makeEnterSearchThings, mandatoryFixesAfterDOMLoad, mandatoryFixesOnStart, statementsOnSamePage } from './misc-fixes';
 import browser from 'webextension-polyfill';
 import { initNotes } from './notes';
-import { appendHomeDashboardSummary, appendProblemSetMenu, appendProblemTitleQuickButtons, appendVirtualContestPanel, pinContestButtonInContest, pinContestButtons, prependHomeProblemSearch, prependPinnedContestsDashboardCard, taskArchive } from './ui-elements';
+import { appendHomeDashboardSummary, appendProblemSetMenu, appendProblemTitleQuickButtons, appendVirtualContestPanel, pinContestButtonInContest, pinContestButtons, prependHomeProblemSearch, prependPinnedContestsDashboardCard, reserveProblemSetMenuColumn, taskArchive } from './ui-elements';
 import { hideInitReportBadges, hidePageContents, hideRulesTab, hideScores } from './ui-hiders';
 import { addToTODOAction } from './todo';
 import { setLang } from './globals';
@@ -25,6 +25,7 @@ const onStart = () => {
 	setLang(optionsObject.lang);
 
 	mandatoryFixesOnStart();
+	reserveProblemSetMenuColumn();
 	if (!isCustomPage) {
 		applyTheme(optionsObject.theme);
 		void applyBackground(optionsObject.background);
